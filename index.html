@@ -291,7 +291,7 @@ else if(window.vkBridge){const v=window.vkBridge;Object.assign(PF,{name:'vk',liv
  save:st=>{try{v.send('VKWebAppStorageSet',{key:'s',value:JSON.stringify(st)}).catch(()=>{})}catch(e){}},
  rewarded:(ok,fail)=>{adOpen();v.send('VKWebAppShowNativeAds',{ad_format:'reward'}).then(d=>{adClose();d&&d.result?ok():fail()}).catch(()=>{adClose();fail()})},
  interstitial:()=>{adOpen();v.send('VKWebAppShowNativeAds',{ad_format:'interstitial'}).then(adClose).catch(adClose)}})}
-else if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData){const t=Telegram.WebApp,cs=t.CloudStorage;let ac=null;Object.assign(PF,{name:'telegram',live:!!ADSGRAM_BLOCK,lang:()=>{try{return t.initDataUnsafe.user.language_code}catch(e){return null}},rewardOK:()=>!!ADSGRAM_BLOCK,
+else if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData){const t=Telegram.WebApp,cs=t.CloudStorage;let ac=null;Object.assign(PF,{name:'telegram',live:!!ADSGRAM_BLOCK,lang:()=>{try{return t.initDataUnsafe.user.language_code}catch(e){return null}},rewardOK:()=>true,
  init:async()=>{try{t.ready();t.expand();t.disableVerticalSwipes&&t.disableVerticalSwipes();t.setHeaderColor&&t.setHeaderColor('#15171a')}catch(e){}try{if(window.Adsgram&&ADSGRAM_BLOCK)ac=Adsgram.init({blockId:ADSGRAM_BLOCK})}catch(e){}},
  load:()=>new Promise(r=>{try{cs.getItem('s',(e,v)=>r(e?null:J(v)))}catch(e){r(null)}}),
  save:st=>{try{cs.setItem('s',JSON.stringify(st))}catch(e){}},
