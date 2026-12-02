@@ -258,7 +258,7 @@ let S=null;if(LOCAL)try{S=norm(JSON.parse(localStorage.getItem('garazh-v3')))}ca
 let FROMLOCAL=!!S;
 if(!S)S=fresh();
 /* ---------- платформы: Яндекс, Playgama, VK, Telegram; без SDK — демо ---------- */
-const ADSGRAM_BLOCK='';/* Telegram: ID рекламного блока AdsGram, например 'int-12345' */
+const ADSGRAM_BLOCK='63179';/* Telegram: ID рекламного блока AdsGram, например 'int-12345' */
 let paused=false,started=false,lastCloud=0;
 const PF={name:'demo',live:false,lang:()=>null,progress:()=>{},rewardOK:()=>true,audio:true,
  init:async()=>{},load:async()=>null,save:()=>{},ready:()=>{},gameplay:()=>{},
