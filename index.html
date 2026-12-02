@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Гараж легенд</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+<style>
+@font-face{font-family:'Russo One';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/russo-one-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Russo One';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/russo-one-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Golos Text';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/golos-text-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Golos Text';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/golos-text-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Golos Text';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/golos-text-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Golos Text';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/golos-text-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Golos Text';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/golos-text-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Golos Text';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/golos-text-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* VOICE: азартно, но по-взрослому: гаражный вечер, а не детский мультик
+   IDEA: свой гараж, который растёт от ракушки во дворе до ангара легенд
+   PICTURE: сцена гаража на весь экран сзади, впереди пол с жёлтой разметкой машиномест
+   COLOUR and TYPE: асфальт #23262b, разметка #ffc51a, сигнальный оранжевый #ff6a2b; Russo One + Golos Text
+   LAYOUT: одна колонка до 520px: деньги и аренда, сетка, кнопки, гаражи, коллекция */
+:root{color-scheme:dark;--line:#ffc51a;--acc:#ff6a2b;--ink:#f3f1ea;--mut:#b4b8bf;--card:rgba(40,43,49,.92);--bad:#ff4d4d}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:#15171a;color:var(--ink);font:16px/1.4 "Golos Text",system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#scene{position:fixed;inset:0;z-index:0;pointer-events:none}
+#scene svg{width:100%;height:100%;display:block}
+#scene::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,13,16,.82) 0,rgba(12,13,16,.45) 16%,rgba(12,13,16,0) 30%,rgba(12,13,16,0) 70%,rgba(12,13,16,.55) 100%)}
+.app{position:relative;z-index:1;height:100%;height:100dvh;max-width:min(520px,calc(100dvh*.62));margin:0 auto;padding:clamp(8px,1.6dvh,14px) 12px;display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(6px,1.3dvh,12px)}
+.left,.side{display:flex;flex-direction:column;gap:clamp(6px,1.3dvh,12px)}
+.left{flex:1 1 0;min-height:0}.lot{flex:1 1 0;min-height:0;display:flex}.grid{flex:1;grid-template-rows:repeat(4,minmax(0,1fr))}
+.slot>div{height:100%;align-items:center}.slot svg{width:auto!important;height:70%;max-width:92%}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+h1{font:400 22px/1 "Russo One",sans-serif;margin:0;color:var(--line);text-shadow:0 2px 0 #000}
+h1 small{display:block;font:600 12px/1.3 "Golos Text",sans-serif;color:var(--mut);margin-top:4px;text-shadow:none}
+.money{text-align:right}
+.coins{font:400 clamp(28px,8vw,40px)/1 "Russo One",sans-serif;white-space:nowrap;text-shadow:0 2px 0 #000}
+.coins i{font-style:normal;color:var(--line)}
+.rate{font-size:14px;color:var(--mut);white-space:nowrap}
+.rate b{color:var(--ink)}.rate .bo{color:var(--acc);font-weight:700}
+.rent{background:var(--card);border-radius:12px;padding:9px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;font-size:14px;border:2px solid transparent}
+.rent.warn{border-color:var(--bad)}
+.rent b{font-family:"Russo One",sans-serif;font-weight:400;white-space:nowrap}
+.rent .bar{grid-column:1/-1;height:6px;border-radius:3px;background:#1b1d21;overflow:hidden;margin-top:4px}
+.rent .bar i{display:block;height:100%;background:var(--line);width:0}
+.rent.warn .bar i{background:var(--bad)}
+.strikes{color:var(--bad);letter-spacing:2px}
+.lot{background:repeating-linear-gradient(45deg,rgba(42,45,51,.94) 0 18px,rgba(38,41,47,.94) 18px 36px);border-radius:16px;padding:10px;box-shadow:inset 0 0 0 3px #1f2125,0 14px 34px rgba(0,0,0,.5)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.slot{position:relative;min-height:0;max-height:120px;border:2px dashed rgba(255,197,26,.35);border-radius:10px;display:flex;align-items:center;justify-content:center;touch-action:none}
+.slot.sel{border:2px solid var(--line);background:rgba(255,197,26,.08)}
+.slot.tgt{border-color:var(--acc);border-style:solid;background:rgba(255,106,43,.1)}
+.slot svg{width:92%;height:auto;pointer-events:none;filter:drop-shadow(0 6px 4px rgba(0,0,0,.45))}
+.lv{position:absolute;top:4px;left:5px;font:400 12px/1 "Russo One",sans-serif;background:var(--line);color:#1b1d21;border-radius:5px;padding:3px 5px}
+.pop{position:absolute;top:30%;right:8%;font-weight:700;font-size:13px;color:var(--line);pointer-events:none;animation:up 1s ease-out forwards}
+@keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-26px)}}
+.merge{animation:pulse .35s ease-out}
+@keyframes pulse{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.slot.brk svg{filter:grayscale(1) brightness(.6)}
+.wr{position:absolute;right:5px;bottom:4px;line-height:0}.wr svg{width:22px!important;filter:none!important}
+.cap{position:absolute;top:4px;right:5px;font:400 10px/1 "Russo One",sans-serif;color:#1b1d21;background:var(--acc);border-radius:4px;padding:3px 4px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,40px);opacity:0;background:#111;border:2px solid var(--line);color:var(--ink);padding:10px 14px;border-radius:12px;z-index:40;font-size:14px;max-width:min(92vw,420px);text-align:center;transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.btn:disabled{opacity:.45}
+.ghost{position:fixed;width:110px;pointer-events:none;z-index:20;transform:translate(-50%,-60%);opacity:.92}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+.buy{width:100%;min-height:clamp(50px,7.5dvh,62px);border-radius:14px;background:var(--line);color:#1b1d21;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;box-shadow:0 5px 0 #b88a00}
+.buy:active{transform:translateY(3px);box-shadow:0 2px 0 #b88a00}
+.buy:disabled{filter:grayscale(.8) brightness(.7);box-shadow:none}
+.buy .t{text-align:left;font-size:14px;line-height:1.2}.buy .t b{display:block;font:400 18px/1.1 "Russo One",sans-serif}
+.buy .p{font:400 20px/1 "Russo One",sans-serif;white-space:nowrap}
+.ads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ad{min-height:clamp(46px,7dvh,58px);font-size:13px;border-radius:12px;background:var(--card);border:2px solid var(--acc);padding:6px 10px;font-size:14px;line-height:1.2;display:flex;align-items:center;gap:8px;text-align:left}
+.ad svg{flex:none;width:26px;height:26px}
+.ad b{display:block;font-size:14px;white-space:nowrap}.ad>span{min-width:0}.ad>span>span:last-child{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad:disabled{opacity:.5}
+.dots{display:inline-flex;gap:3px;margin-left:4px;vertical-align:1px}.dots i{width:7px;height:7px;border-radius:50%;background:#555}.dots i.on{background:var(--acc)}
+.sec h2{font:400 15px/1 "Russo One",sans-serif;margin:4px 0 8px;color:var(--ink);text-shadow:0 1px 0 #000}
+.strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.cc{flex:none;width:64px;height:48px;border-radius:9px;background:var(--card);display:flex;align-items:center;justify-content:center;position:relative;scroll-snap-align:start}
+.cc svg{width:88%}.cc.no svg{filter:brightness(0) opacity(.35)}
+.cc span{position:absolute;bottom:2px;right:4px;font-size:10px;color:var(--mut)}
+.gar{flex:none;width:150px;border-radius:12px;background:var(--card);padding:10px;scroll-snap-align:start;border:2px solid transparent;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.gar.cur{border-color:var(--line)}
+.gar b{color:var(--ink);font-size:14px;line-height:1.15}
+.gar .bn{color:var(--line);font-weight:700}
+.gar button{margin-top:auto;min-height:40px;border-radius:9px;background:var(--line);color:#1b1d21;font-weight:700;font-size:14px}
+.gar button:disabled{background:#444;color:#999}
+.gar .sw{width:100%;height:46px;border-radius:7px;overflow:hidden}
+.gar .sw svg{width:100%;height:100%}
+.navr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 46px 46px;gap:8px}
+.nb.ic{display:flex;align-items:center;justify-content:center;padding:0}.nb.ic svg{width:22px;height:22px}
+.adt{display:block;font-size:10px;font-weight:700;text-transform:none;letter-spacing:.3px;color:#1b1d21;background:var(--acc);border-radius:4px;padding:1px 5px;width:max-content;margin-bottom:2px}
+body.boot .app,body.boot #scene{visibility:hidden}
+#ld{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#15171a;z-index:50;color:var(--mut);font-size:14px}
+#ld.on{display:flex}.ldb{width:min(240px,60vw);height:8px;border-radius:4px;background:#2b2e34;overflow:hidden}.ldb i{display:block;height:100%;width:0;background:var(--line);transition:width .2s}
+#rot{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#15171a;z-index:60;font:400 20px/1.3 "Russo One",sans-serif;color:var(--line);text-align:center;padding:20px}
+
+.nb{min-height:46px;border-radius:12px;background:var(--card);border:2px solid #4a4e56;font-weight:700;font-size:clamp(13px,3.6vw,15px);white-space:nowrap;position:relative}
+.nb .dot{position:absolute;top:-5px;right:-5px;width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid #15171a;display:none}
+.nb.has .dot{display:block}
+.box.wide{max-width:460px;max-height:88dvh;overflow:auto}
+.pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 14px;text-align:left}.pg .gar{width:auto}
+.pc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 14px}.pc .cc{width:auto;height:58px}
+.rules{text-align:left;margin:6px 0 14px;padding-left:18px;color:var(--mut);font-size:14px}.rules li{margin:5px 0}.rules b{color:var(--ink)}
+.hint{display:none;background:var(--line);color:#1b1d21;font-weight:700;font-size:13px;line-height:1.25;border-radius:10px;padding:8px 12px;text-align:center;animation:hp 1.2s ease-in-out infinite alternate}.hint.on{display:block}@keyframes hp{to{transform:scale(1.03)}}
+.buy.pulse{animation:hp .8s ease-in-out infinite alternate}
+.note{font-size:12px;color:var(--mut);text-align:center;text-shadow:0 1px 0 #000}
+.modal{position:fixed;inset:0;background:rgba(10,11,13,.8);display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
+.modal.on{display:flex}
+.box{background:#2b2e34;border:2px solid var(--line);border-radius:18px;padding:20px;max-width:360px;width:100%;text-align:center}
+.box.bad{border-color:var(--bad)}
+.box h3{font:400 22px/1.15 "Russo One",sans-serif;margin:0 0 6px;color:var(--line)}
+.box.bad h3{color:var(--bad)}
+.box p{margin:6px 0 14px;color:var(--mut)}
+.box svg{width:80%;margin:4px auto 8px;display:block}
+.box .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;background:var(--line);color:#1b1d21;font-weight:700}
+.btn.alt{background:transparent;border:2px solid var(--acc);color:var(--ink)}
+.big{font:400 40px/1 "Russo One",sans-serif;color:var(--acc);margin:10px 0}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.pop,.merge,.hint,.buy.pulse{animation:none}}
+</style>
+</head>
+<body class="boot">
+<div id="scene"></div>
+<div class="app">
+ <div class="top">
+  <h1><span id="ttl"></span><small id="season"></small></h1>
+  <div class="money"><div class="coins" id="coins">0 <i>₽</i></div><div class="rate" id="rate"></div></div>
+ </div>
+ <div class="left">
+  <div class="rent" id="rent"></div>
+  <div class="hint" id="hint"></div>
+  <div class="lot"><div class="grid" id="grid"></div></div>
+ </div>
+ <div class="side">
+  <button class="buy" id="buy"><span class="t"><span id="tBuy"></span><b id="bname"></b></span><span class="p" id="bprice"></span></button>
+  <div class="ads">
+   <button class="ad" id="adBoost"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" fill="#ff6a2b"/><path d="M10 9l5 3-5 3z" fill="#1b1d21"/></svg><span><span class="adt"></span><b id="boostB"></b><span id="boostT"></span></span></button>
+   <button class="ad" id="adCar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" fill="#ff6a2b"/><path d="M10 9l5 3-5 3z" fill="#1b1d21"/></svg><span><span class="adt"></span><b id="tFree"></b><span id="freeT"></span></span></button>
+  </div>
+  <div class="navr"><button class="nb" id="openG"><span id="tGar"></span><span class="dot"></span></button><button class="nb" id="openC"></button><button class="nb ic" id="mute"></button><button class="nb ic" id="help">?</button></div>
+ </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div id="ld"><div class="ldb"><i id="ldbar"></i></div><span id="ldt"></span></div>
+<div id="rot"><span id="rott"></span></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
+<script>
+{
+const MAX=15,PER=120;
+const TX={
+ru:{title:'ГАРАЖ<br>ЛЕГЕНД',doc:'Гараж легенд',cur:'₽',units:['','К','М','Б','Т','Кв'],
+ buy:'Купить машину',boost:'Доход',free:'Машина даром',garages:'Гаражи',howto:'Как играть',adTag:'Реклама',mute:'Звук',
+ cars:['Ржавое ведро','Дедов седан','Городской хэтчбек','Семейный универсал','Бодрый пикап','Внедорожник','Спортивное купе','Маслкар','Ралли-болид','Гран-туризмо','Суперкар','Гиперкар','Электро-ракета','Прототип Ле-Мана','Легенда гаража'],
+ gars:['Ракушка во дворе','Кирпичный бокс','Автосервис','Шоурум','Ангар легенд'],
+ sGar:'ГАРАЖ',sSvc:'СЕРВИС',sLeg:'ЛЕГЕНДЫ',
+ adNA:'Реклама сейчас недоступна, попробуй чуть позже',adNone:'Реклама пока недоступна',adDemo:'Здесь будет видеоролик. В прототипе просто подожди.',
+ newCar:'Новая машина!',lvl:'уровень',earns:x=>`приносит ${x} в секунду`,toGarage:'В гараж',
+ winT:'Легенда собрана!',win:(s,t,r)=>`Сезон ${s} пройден за ${t}${r?' — это рекорд':''}.<br>В новом сезоне доход навсегда +50%.`,newSeason:'Новый сезон',
+ loseT:'Гараж отобрали',lose:'Три просрочки аренды — хозяин сменил замки. Машины остались у него.<br>Коллекция и бонусы сезонов сохранятся.',restart:'Начать заново',
+ rentLowT:'Не хватает на аренду',rentLow:(a,c)=>`Нужно ${a}, у тебя ${c}.`,sponsor:(l,n)=>`Посмотри рекламу — и аренду оплатит спонсор. Спонсор поможет ещё ${l} из ${n} раз за сезон.`,noSponsor:'Спонсор в этом сезоне больше не поможет.',strikesN:s=>`Просрочек: ${s} из 3.`,watchPay:'Реклама: оплатить аренду',skip:'Просрочить',
+ lateT:'Аренда просрочена',late:(a,s)=>`Не хватило ${a}. Хозяин гаража недоволен: просрочка ${s} из 3.<br>Ещё ${3-s} — и гараж отберут.`,ok:'Понял',
+ broke:n=>`Сломался «${n}» — нажми на него, чтобы починить`,brokeT:'Поломка',brokeP:'не приносит денег, пока стоит сломанный.',fixFor:c=>`Починить за ${c}`,fixAd:'Реклама: починить',later:'Позже',
+ collN:(a,b)=>`Коллекция ${a}/${b}`,coll:'Коллекция',here:'Ты здесь',passed:'Пройден',needCar:r=>`Нужна машина ${r} ур.`,prevFirst:'Сначала предыдущий',income:'доход',
+ season:(s,r)=>`Сезон ${s}${r>1?' · бонус ×'+r:''}`,perSec:'/сек',boostMax:t=>`максимум · ещё ${t}`,boostNow:(m,t)=>`сейчас ×${m} · ${t}`,boost2:'на 2 минуты',inS:s=>`через ${s} с`,noSpace:'нет места',rentIn:'Аренда через',
+ noMergeBroken:'Сломанные машины не объединить — сначала почини',capMsg:(g,c)=>`В «${g}» помещаются машины до ${c} уровня. Нужен новый гараж`,
+ newGarT:'Новый гараж!',newGar:m=>`Весь доход теперь ×${m}`,driveIn:'Заехать',
+ rules:['<b>Покупай машины</b> и перетаскивай одинаковые друг на друга — получится машина уровнем выше. Можно и тапать: сначала на одну, потом на другую.','<b>Машины приносят деньги</b> каждую секунду. Чем выше уровень, тем больше.','<b>Плати аренду</b> каждые 2 минуты. Три просрочки — гараж отберут.','<b>Чини поломки:</b> сломанная машина не приносит денег. Нажми на неё.','<b>Расширяй гараж:</b> в каждом гараже есть предел уровня машин.','<b>Цель</b> — собрать «Легенду гаража» и начать новый сезон с бонусом.'],
+ gotIt:'Понятно',go:'Поехали!',garsInfo:'Новый гараж поднимает предел уровня машин, умножает доход и снижает поломки.',closeB:'Закрыть',
+ hint1:'Перетащи машину на такую же, чтобы улучшить',hint2:'Покупай новые машины кнопкой внизу',awayT:'Пока тебя не было',away:'Гараж заработал (аренда на паузе)',take:'Забрать',take2:'Реклама: ×2',rotate:'Поверни телефон вертикально',loading:'Загрузка'},
+en:{title:'LEGEND<br>GARAGE',doc:'Legend Garage',cur:'$',units:['','K','M','B','T','Qa'],
+ buy:'Buy a car',boost:'Income',free:'Free car',garages:'Garages',howto:'How to play',adTag:'Ad',mute:'Sound',
+ cars:['Rusty Bucket','Grandpa Sedan','City Hatchback','Family Wagon','Peppy Pickup','Off-Roader','Sports Coupe','Muscle Car','Rally Racer','Grand Tourer','Supercar','Hypercar','Electro Rocket','Le Mans Prototype','Garage Legend'],
+ gars:['Backyard Shed','Brick Box','Auto Service','Showroom','Legends Hangar'],
+ sGar:'GARAGE',sSvc:'SERVICE',sLeg:'LEGENDS',
+ adNA:'Ads are not available right now, try again a bit later',adNone:'Ads are not available yet',adDemo:'A video ad will play here. In the prototype, just wait.',
+ newCar:'New car!',lvl:'level',earns:x=>`earns ${x} per second`,toGarage:'To the garage',
+ winT:'Legend built!',win:(s,t,r)=>`Season ${s} done in ${t}${r?' — a new record':''}.<br>Next season your income is +50% for good.`,newSeason:'New season',
+ loseT:'Garage taken away',lose:'Three missed rent payments — the landlord changed the locks and kept the cars.<br>Your collection and season bonuses stay.',restart:'Start again',
+ rentLowT:'Not enough for rent',rentLow:(a,c)=>`You need ${a}, you have ${c}.`,sponsor:(l,n)=>`Watch an ad and a sponsor pays the rent. The sponsor can help ${l} more of ${n} times this season.`,noSponsor:'The sponsor won’t help again this season.',strikesN:s=>`Missed payments: ${s} of 3.`,watchPay:'Ad: pay the rent',skip:'Skip payment',
+ lateT:'Rent missed',late:(a,s)=>`You were ${a} short. The landlord is unhappy: missed payment ${s} of 3.<br>${3-s} more and the garage is taken away.`,ok:'Got it',
+ broke:n=>`${n} broke down — tap it to repair`,brokeT:'Breakdown',brokeP:'earns nothing while it’s broken.',fixFor:c=>`Repair for ${c}`,fixAd:'Ad: repair',later:'Later',
+ collN:(a,b)=>`Collection ${a}/${b}`,coll:'Collection',here:'You are here',passed:'Done',needCar:r=>`Need a level ${r} car`,prevFirst:'Buy the previous first',income:'income',
+ season:(s,r)=>`Season ${s}${r>1?' · bonus ×'+r:''}`,perSec:'/sec',boostMax:t=>`max · ${t} left`,boostNow:(m,t)=>`now ×${m} · ${t}`,boost2:'for 2 minutes',inS:s=>`in ${s} s`,noSpace:'no space',rentIn:'Rent in',
+ noMergeBroken:'Broken cars can’t merge — repair first',capMsg:(g,c)=>`${g} holds cars up to level ${c}. You need a new garage`,
+ newGarT:'New garage!',newGar:m=>`All income is now ×${m}`,driveIn:'Move in',
+ rules:['<b>Buy cars</b> and drag one onto an identical car to get a car of the next level. You can also tap one car, then the other.','<b>Cars earn money</b> every second. The higher the level, the more they earn.','<b>Pay the rent</b> every 2 minutes. Three missed payments and the garage is taken away.','<b>Repair breakdowns:</b> a broken car earns nothing. Tap it.','<b>Expand your garage:</b> every garage has a car level limit.','<b>Goal:</b> build the Garage Legend and start a new season with a bonus.'],
+ gotIt:'Got it',go:'Let’s go!',garsInfo:'A new garage raises the car level limit, multiplies income and reduces breakdowns.',closeB:'Close',
+ hint1:'Drag a car onto the same car to upgrade it',hint2:'Buy new cars with the button below',awayT:'While you were away',away:'Your garage earned (rent was paused)',take:'Collect',take2:'Ad: ×2',rotate:'Turn your phone upright',loading:'Loading'}};
+let T=TX.ru,CUR='₽';
+const NAMES=TX.ru.cars.slice();
+const COL=['#8a6a4f','#6f8fa8','#3fa36b','#c9c2b0','#d3512b','#3d5a3a','#e8b51d','#1c1c1f','#2f6fdb','#a31e2a','#ff6a2b','#e9e9ee','#19c3c9','#7b3fe0','#ffc51a'];
+/* cap — максимальный уровень машины в этом гараже; br — во сколько раз реже поломки */
+const GAR=[
+ {n:'Ракушка во дворе',c:0,r:1,m:1,cap:5,br:1},
+ {n:'Кирпичный бокс',c:8e3,r:5,m:1.15,cap:8,br:1.3},
+ {n:'Автосервис',c:3e5,r:8,m:1.35,cap:11,br:2},
+ {n:'Шоурум',c:8e6,r:11,m:1.6,cap:13,br:2.3},
+ {n:'Ангар легенд',c:8e7,r:13,m:2,cap:15,br:2.6}];
+const BOOST=[1,1.2,1.7,2],SPONSOR=2;
+const $=id=>document.getElementById(id);
+const inc=L=>0.25*2.5**(L-1);
+const fmt=n=>{n=Math.floor(n);if(n<1000)return String(n);const u=T.units;let i=0;while(n>=1000&&i<u.length-1){n/=1000;i++}return(n<10?n.toFixed(2):n<100?n.toFixed(1):Math.floor(n))+' '+u[i]};
+const fmtD=n=>n<100?(Math.round(n*10)/10).toString().replace('.',LANG==='ru'?',':'.'):fmt(n);
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.max(0,s)%60).padStart(2,'0')}`;
+/* ---------- машины ---------- */
+function car(L){
+ const c=COL[L-1],tier=L<=4?0:L<=6?1:2;let s='';
+ if(tier===0)s=`<rect x="8" y="26" width="104" height="20" rx="7" fill="${c}"/><path d="M28 27 L40 10 H80 L94 27Z" fill="${c}"/><path d="M36 25 L45 13 H58 V25Z M62 25 V13 H77 L87 25Z" fill="#bfe3f5"/>`;
+ else if(tier===1)s=`<rect x="6" y="22" width="108" height="24" rx="6" fill="${c}"/><path d="M22 23 L30 6 H70 L78 23Z" fill="${c}"/><path d="M30 21 L35 10 H48 V21Z M52 21 V10 H67 L72 21Z" fill="#bfe3f5"/>${L===5?'<rect x="82" y="18" width="30" height="5" rx="2" fill="#00000040"/>':'<rect x="28" y="2" width="44" height="4" rx="2" fill="#222"/>'}`;
+ else s=`<path d="M4 44 Q4 31 26 29 L44 17 Q60 11 82 16 L102 28 Q116 31 116 44Z" fill="${c}"/><path d="M48 27 L56 19 Q64 17 72 18 L70 27Z M74 27 L76 19 Q84 20 92 27Z" fill="#bfe3f5"/>`;
+ if(L>=8)s+=`<rect x="6" y="35" width="108" height="4" fill="${L===8?'#ffc51a':'#ffffffcc'}"/>`;
+ if(L>=9)s+=`<path d="M100 24 L114 20 L116 26 L104 28Z" fill="#111"/>`;
+ if(L===1)s+=`<circle cx="24" cy="38" r="3" fill="#5a3b22"/><circle cx="70" cy="40" r="2.5" fill="#5a3b22"/><circle cx="96" cy="34" r="2" fill="#5a3b22"/>`;
+ if(L>=13)s+=`<rect x="4" y="44" width="112" height="3" rx="1.5" fill="${L===13?'#19c3c9':L===14?'#b78cff':'#fff3b0'}" opacity=".9"/>`;
+ const w=x=>`<circle cx="${x}" cy="47" r="10" fill="#141518"/><circle cx="${x}" cy="47" r="4.5" fill="${L>=10?'#ffc51a':'#9aa0a8'}"/>`;
+ return `<svg viewBox="0 0 120 60" aria-hidden="true"><ellipse cx="60" cy="56" rx="54" ry="3.5" fill="#00000055"/>${s}<rect x="108" y="30" width="6" height="5" rx="2" fill="#ffe9a8"/><rect x="5" y="30" width="5" height="5" rx="2" fill="#ff3b3b"/>${w(30)}${w(90)}${L===15?'<path d="M60 0 l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#fff3b0"/>':''}</svg>`;
+}
+/* ---------- сцены гаражей (фон) ---------- */
+function scene(g){
+ const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+ let d='';
+ if(g===0){d=`<rect width="400" height="800" fill="#141a26"/>${rep(40,i=>`<circle cx="${(i*97)%400}" cy="${(i*53)%260}" r="${i%3?0.8:1.4}" fill="#fff" opacity="${.3+.5*(i%2)}"/>`)}
+  <circle cx="330" cy="70" r="26" fill="#e9e4c8"/><circle cx="342" cy="62" r="24" fill="#141a26"/>
+  <rect x="0" y="230" width="400" height="570" fill="#4b5560"/>${rep(50,i=>`<rect x="${i*8}" y="230" width="3" height="570" fill="#3d454e"/>`)}
+  <rect x="0" y="222" width="400" height="12" fill="#2d3339"/><path d="M60 300 q8 30 0 60" stroke="#6b4a2c" stroke-width="10" opacity=".5" fill="none"/>
+  <line x1="200" y1="234" x2="200" y2="270" stroke="#111" stroke-width="2"/><circle cx="200" cy="276" r="8" fill="#ffe08a"/><circle cx="200" cy="276" r="60" fill="#ffe08a" opacity=".08"/>
+  <ellipse cx="90" cy="760" rx="70" ry="10" fill="#7a8fa8" opacity=".25"/>`}
+ if(g===1){d=`<rect width="400" height="800" fill="#5a2f24"/>${rep(60,r=>rep(9,c=>`<rect x="${c*48+(r%2?-24:0)}" y="${r*14}" width="45" height="11" rx="1" fill="${['#8c4a36','#7d3f2e','#93533c'][(r+c)%3]}"/>`))}
+  <rect x="20" y="300" width="130" height="8" fill="#3a2a1d"/><rect x="28" y="270" width="22" height="30" fill="#d33"/><rect x="56" y="276" width="18" height="24" fill="#2b6fd6"/><rect x="80" y="266" width="26" height="34" fill="#e8b51d"/>
+  ${rep(4,i=>`<ellipse cx="330" cy="${520-i*26}" rx="40" ry="13" fill="#1a1a1a" stroke="#333" stroke-width="3"/>`)}
+  <line x1="200" y1="0" x2="200" y2="110" stroke="#111" stroke-width="2"/><path d="M180 110 h40 l-8 14 h-24z" fill="#2a2a2a"/><circle cx="200" cy="200" r="120" fill="#ffd27a" opacity=".1"/>
+  <rect x="250" y="180" width="70" height="90" fill="#e9e4c8"/><text x="285" y="220" font-family="Russo One" font-size="13" fill="#333" text-anchor="middle">${T.sGar}</text><text x="285" y="240" font-family="Russo One" font-size="11" fill="#a31e2a" text-anchor="middle">№ 17</text>`}
+ if(g===2){d=`<rect width="400" height="800" fill="#d9dee3"/>${rep(40,r=>rep(14,c=>`<rect x="${c*30}" y="${r*30}" width="28" height="28" fill="${r>16?'#6f8fa8':'#e8edf1'}"/>`))}
+  <rect x="20" y="120" width="170" height="110" rx="6" fill="#3b4148"/>${rep(14,i=>`<circle cx="${34+(i%7)*24}" cy="${140+Math.floor(i/7)*50}" r="3" fill="#888"/>`)}
+  <path d="M40 150 h40 v6 h-40z M100 150 h18 l6 6 l-6 6 h-18z M40 196 h60 v5 h-60z M120 190 v30 M150 190 v30" stroke="#ffc51a" stroke-width="4" fill="#ffc51a"/>
+  <rect x="230" y="735" width="150" height="44" rx="6" fill="#ff6a2b"/><text x="305" y="766" font-family="Russo One" font-size="24" fill="#fff" text-anchor="middle">${T.sSvc}</text>
+  <rect x="40" y="420" width="16" height="380" fill="#c9302c"/><rect x="344" y="420" width="16" height="380" fill="#c9302c"/>`}
+ if(g===3){d=`<rect width="400" height="800" fill="#0f1726"/>${rep(14,i=>`<rect x="${i*30}" y="${120+((i*37)%90)}" width="26" height="${300-((i*37)%90)}" fill="#1e2b45"/>${rep(8,j=>`<rect x="${i*30+5+(j%2)*10}" y="${140+((i*37)%90)+Math.floor(j/2)*28}" width="5" height="8" fill="#ffd27a" opacity="${(i+j)%3?.15:.8}"/>`)}`)}
+  ${rep(5,i=>`<rect x="${i*80}" y="80" width="6" height="360" fill="#9aa3b5"/>`)}<rect x="0" y="80" width="400" height="6" fill="#9aa3b5"/><rect x="0" y="436" width="400" height="6" fill="#9aa3b5"/>
+  ${rep(3,i=>`<path d="M${80+i*120} 0 L${40+i*120} 800 L${120+i*120} 800Z" fill="#fff" opacity=".05"/>`)}<rect x="0" y="442" width="400" height="358" fill="#20242c"/>`}
+ if(g===4){d=`<rect width="400" height="800" fill="#101114"/>${rep(7,i=>`<path d="M${-40+i*0} ${500} Q200 ${-80+i*60} 440 500" stroke="#3a3d45" stroke-width="10" fill="none"/>`)}
+  <path d="M-40 500 Q200 -80 440 500" stroke="#ff6a2b" stroke-width="4" fill="none" opacity=".9"/><path d="M-40 520 Q200 -40 440 520" stroke="#19c3c9" stroke-width="3" fill="none" opacity=".7"/>
+  <rect x="120" y="260" width="160" height="60" rx="6" fill="#a31e2a"/><text x="200" y="298" font-family="Russo One" font-size="22" fill="#ffc51a" text-anchor="middle">${T.sLeg}</text>
+  <path d="M180 360 h40 l-6 30 h-28z M192 390 h16 v14 h-16z M184 404 h32 v6 h-32z" fill="#ffc51a"/><circle cx="200" cy="380" r="90" fill="#ffc51a" opacity=".06"/>`}
+ return `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${d}<rect width="400" height="800" fill="url(#vg)"/><defs><radialGradient id="vg" cx="50%" cy="40%" r="75%"><stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".65"/></radialGradient></defs></svg>`;
+}
+/* ---------- состояние ---------- */
+const fresh=(keep)=>({coins:20,grid:[1,1,0,0,0,0,0,0,0,0,0,0],buys:{},maxL:1,seen:keep?keep.seen:[1],g:0,
+ boostUntil:0,tier:0,freeAt:0,last:Date.now(),rentAt:Date.now()+180e3,rentN:0,strikes:0,peak:0.8,
+ rep:keep?keep.rep:1,season:keep?keep.season:1,tut:keep?keep.tut:0,start:Date.now(),best:keep?keep.best:0,broken:Array(12).fill(0),nextBreak:Date.now()+75e3,sponsor:0});
+function norm(x){if(!x||!Array.isArray(x.grid))return null;if(!Array.isArray(x.broken))x.broken=Array(12).fill(0);if(!x.nextBreak)x.nextBreak=Date.now()+75e3;if(typeof x.sponsor!=='number')x.sponsor=0;return x}
+const LOCAL=!(window.bridge&&window.bridge.initialize);
+let S=null;if(LOCAL)try{S=norm(JSON.parse(localStorage.getItem('garazh-v3')))}catch(e){}
+let FROMLOCAL=!!S;
+if(!S)S=fresh();
+/* ---------- платформы: Яндекс, Playgama, VK, Telegram; без SDK — демо ---------- */
+const ADSGRAM_BLOCK='';/* Telegram: ID рекламного блока AdsGram, например 'int-12345' */
+let paused=false,started=false,lastCloud=0;
+const PF={name:'demo',live:false,lang:()=>null,progress:()=>{},rewardOK:()=>true,audio:true,
+ init:async()=>{},load:async()=>null,save:()=>{},ready:()=>{},gameplay:()=>{},
+ rewarded:null,/* (onOk,onFail)=>void */
+ interstitial:()=>{}};
+const adOpen=()=>{paused=true;PF.gameplay(false)},adClose=()=>{paused=false;lt=performance.now();if(!modalOpen)PF.gameplay(true)};
+const J=v=>{try{return typeof v==='string'?JSON.parse(v):v}catch(e){return null}};
+if(window.YaGames){let y=null,pl=null;Object.assign(PF,{name:'yandex',live:true,lang:()=>{try{return y.environment.i18n.lang}catch(e){return null}},
+ init:async()=>{y=await YaGames.init();try{y.on('game_api_pause',()=>{paused=true});y.on('game_api_resume',()=>{paused=false;lt=performance.now()})}catch(e){}try{pl=await y.getPlayer({scopes:false})}catch(e){}},
+ load:async()=>{try{const d=await pl.getData(['s']);return d&&d.s}catch(e){return null}},
+ save:(st,force)=>{try{pl&&pl.setData({s:st},!!force).catch(()=>{})}catch(e){}},
+ ready:()=>{try{y.features.LoadingAPI.ready()}catch(e){}},
+ gameplay:on=>{try{y.features.GameplayAPI[on?'start':'stop']()}catch(e){}},
+ rewarded:(ok,fail)=>{let r=false;y.adv.showRewardedVideo({callbacks:{onOpen:adOpen,onRewarded:()=>{r=true},onClose:()=>{adClose();r?ok():fail()},onError:()=>{adClose();fail()}}})},
+ interstitial:()=>{try{y.adv.showFullscreenAdv({callbacks:{onOpen:adOpen,onClose:adClose,onError:adClose}})}catch(e){}}})}
+else if(window.bridge&&window.bridge.initialize){const b=window.bridge;let cb=null;Object.assign(PF,{name:'playgama',live:true,lang:()=>{try{return b.platform.language}catch(e){return null}},progress:p=>{try{b.setGameLoadingProgress(Math.round(p))}catch(e){}},rewardOK:()=>{try{return !!b.advertisement.isRewardedSupported}catch(e){return false}},
+ init:async()=>{await b.initialize();
+  try{b.platform.on(b.EVENT_NAME.PAUSE_STATE_CHANGED,p=>{paused=!!p;if(!p)lt=performance.now()})}catch(e){}
+  try{PF.audio=b.platform.isAudioEnabled!==false;b.platform.on(b.EVENT_NAME.AUDIO_STATE_CHANGED,v=>{PF.audio=!!v})}catch(e){}
+  b.advertisement.on(b.EVENT_NAME.REWARDED_STATE_CHANGED,st=>{if(st==='opened')adOpen();if(st==='rewarded'&&cb)cb.r=true;if((st==='closed'||st==='failed')&&cb){const c=cb;cb=null;adClose();c.r?c.ok():c.fail()}});
+  b.advertisement.on(b.EVENT_NAME.INTERSTITIAL_STATE_CHANGED,st=>{if(st==='opened')adOpen();if(st==='closed'||st==='failed')adClose()})},
+ load:async()=>{try{const d=await b.storage.get(['s']);return J(d&&d[0])}catch(e){return null}},
+ save:st=>{try{b.storage.set(['s'],[JSON.stringify(st)]).catch(()=>{})}catch(e){}},
+ ready:()=>{try{b.platform.sendMessage('game_ready')}catch(e){}},
+ rewarded:(ok,fail)=>{if(!b.advertisement.isRewardedSupported){fail();return}cb={ok,fail,r:false};b.advertisement.showRewarded()},
+ interstitial:()=>{try{b.advertisement.showInterstitial()}catch(e){}}})}
+else if(window.vkBridge){const v=window.vkBridge;Object.assign(PF,{name:'vk',live:true,lang:()=>new URLSearchParams(location.search).get('vk_language'),
+ init:async()=>{try{await v.send('VKWebAppInit')}catch(e){}},
+ load:async()=>{try{const d=await v.send('VKWebAppStorageGet',{keys:['s']});return J(d.keys&&d.keys[0]&&d.keys[0].value)}catch(e){return null}},
+ save:st=>{try{v.send('VKWebAppStorageSet',{key:'s',value:JSON.stringify(st)}).catch(()=>{})}catch(e){}},
+ rewarded:(ok,fail)=>{adOpen();v.send('VKWebAppShowNativeAds',{ad_format:'reward'}).then(d=>{adClose();d&&d.result?ok():fail()}).catch(()=>{adClose();fail()})},
+ interstitial:()=>{adOpen();v.send('VKWebAppShowNativeAds',{ad_format:'interstitial'}).then(adClose).catch(adClose)}})}
+else if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData){const t=Telegram.WebApp,cs=t.CloudStorage;let ac=null;Object.assign(PF,{name:'telegram',live:!!ADSGRAM_BLOCK,lang:()=>{try{return t.initDataUnsafe.user.language_code}catch(e){return null}},rewardOK:()=>!!ADSGRAM_BLOCK,
+ init:async()=>{try{t.ready();t.expand();t.disableVerticalSwipes&&t.disableVerticalSwipes();t.setHeaderColor&&t.setHeaderColor('#15171a')}catch(e){}try{if(window.Adsgram&&ADSGRAM_BLOCK)ac=Adsgram.init({blockId:ADSGRAM_BLOCK})}catch(e){}},
+ load:()=>new Promise(r=>{try{cs.getItem('s',(e,v)=>r(e?null:J(v)))}catch(e){r(null)}}),
+ save:st=>{try{cs.setItem('s',JSON.stringify(st))}catch(e){}},
+ rewarded:ADSGRAM_BLOCK?(ok,fail)=>{if(!ac){fail();return}adOpen();ac.show().then(()=>{adClose();ok()}).catch(()=>{adClose();fail()})}:null})}
+function cloud(force){if(!PF.live&&PF.name==='demo')return;const n=Date.now();if(!force&&n-lastCloud<10000)return;lastCloud=n;PF.save(S,force)}
+const save=(now)=>{S.last=Date.now();S.mu=muted;if(LOCAL)try{localStorage.setItem('garazh-v3',JSON.stringify(S))}catch(e){}cloud(!!now)};
+const gp=on=>PF.gameplay(on);
+/* ---------- реклама ---------- */
+function rewarded(onReward,len){
+ if(PF.rewarded){PF.rewarded(onReward,()=>toast(T.adNA));return}
+ if(PF.name!=='demo'){toast(T.adNone);return}
+ let t=len||3;modal(`<h3>${T.adTag}</h3><p>${T.adDemo}</p><div class="big" id="adt">${t}</div>`);
+ const iv=setInterval(()=>{t--;const e=$('adt');if(e)e.textContent=t;if(t<=0){clearInterval(iv);close();onReward()}},1000);
+}
+let modalOpen=false;
+function modal(h,bad,cls){$('box').className='box'+(bad?' bad':'')+(cls?' '+cls:'');$('box').innerHTML=h;$('modal').classList.add('on');if(!modalOpen)gp(false);modalOpen=true}
+function close(){$('modal').classList.remove('on');if(modalOpen)gp(true);modalOpen=false;lt=performance.now()}
+/* ---------- экономика ---------- */
+const boosted=()=>Date.now()<S.boostUntil;
+const bmul=()=>boosted()?BOOST[S.tier]:1;
+const baseRate=()=>S.grid.reduce((a,L,i)=>a+(L&&!S.broken[i]?inc(L):0),0)*GAR[S.g].m*S.rep;
+const repairCost=L=>Math.ceil(inc(L)*GAR[S.g].m*S.rep*45);
+const capL=()=>GAR[S.g].cap;
+const rate=()=>baseRate()*bmul();
+const spawnL=()=>Math.max(1,S.maxL-3);
+const price=L=>Math.ceil(15*4**(L-1)*1.07**(S.buys[L]||0));
+const rentFrac=()=>Math.min(0.6,0.25+0.015*S.rentN);
+const rentAmt=()=>Math.max(50,Math.ceil(S.peak*PER*rentFrac()));
+function place(L){const i=S.grid.indexOf(0);if(i<0)return -1;S.grid[i]=L;S.broken[i]=0;return i}
+function unlock(L){if(L>S.maxL)S.maxL=L;
+ if(L===MAX){win();return}
+ if(!S.seen.includes(L)){S.seen.push(L);
+  sfx('unlock');modal(`<h3>${T.newCar}</h3>${car(L)}<p><b style="color:#f3f1ea">${NAMES[L-1]}</b> · ${T.lvl} ${L}<br>${T.earns(fmtD(inc(L)*GAR[S.g].m*S.rep)+' '+CUR)}</p><div class="row"><button class="btn" id="ok">${T.toGarage}</button></div>`);
+  $('ok').onclick=close}}
+function win(){
+ if(!S.seen.includes(MAX))S.seen.push(MAX);
+ const t=Math.round((Date.now()-S.start)/1000);if(!S.best||t<S.best)S.best=t;save();
+ sfx('win');modal(`<h3>${T.winT}</h3>${car(MAX)}<p>${T.win(S.season,mmss(t),S.best===t)}</p><div class="row"><button class="btn" id="ns">${T.newSeason}</button></div>`);
+ $('ns').onclick=()=>{const k={seen:S.seen,rep:S.rep+0.5,season:S.season+1,best:S.best,tut:2};S=fresh(k);save(1);close();all();PF.interstitial()};
+}
+function lose(){
+ sfx('lose');modal(`<h3>${T.loseT}</h3><p>${T.lose}</p><div class="row"><button class="btn" id="rs">${T.restart}</button></div>`,true);
+ $('rs').onclick=()=>{const k={seen:S.seen,rep:S.rep,season:S.season,best:S.best,tut:2};S=fresh(k);save(1);close();all();PF.interstitial()};
+}
+function rentPaid(){sfx('coin');S.rentN++;S.rentAt=Date.now()+PER*1000;save(1);drawHud()}
+function payRent(){
+ const a=rentAmt();
+ if(S.coins>=a){S.coins-=a;rentPaid();return}
+ const left=SPONSOR-S.sponsor;
+ sfx('error');const canAd=left>0&&PF.rewardOK();modal(`<h3>${T.rentLowT}</h3><p>${T.rentLow(fmt(a)+' '+CUR,fmt(S.coins)+' '+CUR)}<br>${canAd?T.sponsor(left,SPONSOR):left>0?'':T.noSponsor} ${T.strikesN(S.strikes)}</p><div class="row">${canAd?`<button class="btn" id="rad">${T.watchPay}</button>`:''}<button class="btn alt" id="rno">${T.skip}</button></div>`,true);
+ if(canAd)$('rad').onclick=()=>{close();rewarded(()=>{S.sponsor++;rentPaid()},6)};
+ $('rno').onclick=()=>{close();strike(a)};
+}
+function strike(a){
+ sfx('error');S.strikes++;S.rentN++;S.rentAt=Date.now()+PER*1000;save();
+ if(S.strikes>=3){lose();return}
+ modal(`<h3>${T.lateT}</h3><p>${T.late(fmt(a-S.coins)+' '+CUR,S.strikes)}</p><div class="row"><button class="btn" id="ok">${T.ok}</button></div>`,true);
+ $('ok').onclick=close;drawHud();
+}
+function breakdown(){
+ S.nextBreak=Date.now()+(40e3+Math.random()*35e3)*GAR[S.g].br;
+ const ok=S.grid.map((L,i)=>L&&!S.broken[i]?i:-1).filter(i=>i>=0);if(!ok.length)return;
+ const i=ok[Math.floor(Math.random()*ok.length)];S.broken[i]=1;if(sel===i)sel=-1;save();drawGrid();
+ sfx('breakdown');toast(T.broke(NAMES[S.grid[i]-1]));
+}
+function repair(i){
+ const L=S.grid[i],c=repairCost(L);
+ modal(`<h3>${T.brokeT}</h3>${car(L)}<p><b style="color:#f3f1ea">${NAMES[L-1]}</b> ${T.brokeP}</p><div class="row"><button class="btn" id="rp" ${S.coins<c?'disabled':''}>${T.fixFor(fmt(c)+' '+CUR)}</button>${PF.rewardOK()?`<button class="btn alt" id="ra">${T.fixAd}</button>`:''}</div><p style="margin:10px 0 0"><button class="btn alt" id="rx" style="min-height:40px">${T.later}</button></p>`,true);
+ $('rp').onclick=()=>{if(S.coins<c)return;S.coins-=c;S.broken[i]=0;sfx('repair');save();close();drawGrid();drawHud()};
+ if($('ra'))$('ra').onclick=()=>{close();rewarded(()=>{S.broken[i]=0;sfx('repair');save();drawGrid();drawHud()})};
+ $('rx').onclick=close;
+}
+let tt=0;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2800)}
+/* ---------- звук и язык ---------- */
+const SFX=['buy','place','merge','unlock','error','coin','ui','repair','breakdown','win','lose'],SND={};let muted=false,unlocked=false,musicEl=null;
+function sfx(n){if(muted||!PF.audio||paused||document.hidden||!unlocked)return;const a=SND[n];if(!a)return;try{const c=a.cloneNode();c.volume=.55;c.play().catch(()=>{})}catch(e){}}
+function syncMusic(){if(!musicEl)return;const on=!muted&&PF.audio&&!paused&&!document.hidden&&unlocked&&started;try{if(on&&musicEl.paused)musicEl.play().catch(()=>{});if(!on&&!musicEl.paused)musicEl.pause()}catch(e){}}
+function loadOne(src){return new Promise(r=>{const a=new Audio();let done=false;const f=()=>{if(!done){done=true;r(a)}};a.preload='auto';a.addEventListener('canplaythrough',f,{once:true});a.addEventListener('error',f,{once:true});setTimeout(f,2500);a.src=src;try{a.load()}catch(e){f()}})}
+async function loadAssets(prog){const tasks=[...SFX.map(n=>loadOne('sounds/'+n+'.mp3').then(a=>{SND[n]=a})),loadOne('sounds/music.mp3').then(a=>{musicEl=a;a.loop=true;a.volume=.35})];
+ if(document.fonts&&document.fonts.load)tasks.push(Promise.all(['400 20px "Russo One"','400 16px "Golos Text"','700 16px "Golos Text"'].map(f=>document.fonts.load(f).catch(()=>{}))));
+ let k=0;await Promise.all(tasks.map(t=>t.then(()=>prog(++k/tasks.length*100))))}
+const MUTE_ON='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',MUTE_OFF='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function drawMute(){$('mute').innerHTML=muted?MUTE_OFF:MUTE_ON;$('mute').setAttribute('aria-label',T.mute)}
+let LANG='ru';
+function setLang(){const l=String(PF.lang()||'').toLowerCase().slice(0,2),det=PF.name==='playgama'||PF.name==='telegram';
+ LANG=det?(l==='ru'?'ru':'en'):'ru';T=TX[LANG];CUR=T.cur;NAMES.splice(0,NAMES.length,...T.cars);GAR.forEach((g,i)=>g.n=T.gars[i]);
+ const tt=PF.name==='playgama'?TX.en:T;$('ttl').innerHTML=tt.title;document.title=tt.doc;document.documentElement.lang=LANG;
+ $('tBuy').textContent=T.buy;$('tFree').textContent=T.free;$('tGar').textContent=T.garages;$('help').setAttribute('aria-label',T.howto);$('rott').textContent=T.rotate;
+ document.querySelectorAll('.adt').forEach(e=>e.textContent=T.adTag);curScene=-1;drawMute()}
+/* ---------- отрисовка ---------- */
+let sel=-1,justMerged=-1,curScene=-1;
+function drawScene(){if(curScene!==S.g){curScene=S.g;$('scene').innerHTML=scene(S.g)}}
+function drawGrid(){
+ $('grid').innerHTML=S.grid.map((L,i)=>`<div class="slot${i===sel?' sel':''}${S.broken[i]?' brk':''}${sel>=0&&i!==sel&&L&&L===S.grid[sel]&&L<MAX&&L<capL()&&!S.broken[i]&&!S.broken[sel]?' tgt':''}" data-i="${i}">${L?`<span class="lv">${L}</span><div class="${i===justMerged?'merge':''}" style="width:100%;display:flex;justify-content:center">${car(L)}</div>${S.broken[i]?'<span class="wr"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="11" fill="#ff4d4d"/><path d="M14.5 6.5a3.5 3.5 0 0 0-4.2 4.6l-4 4 1.6 1.6 4-4a3.5 3.5 0 0 0 4.6-4.2l-2 2-1.8-.2-.2-1.8z" fill="#fff"/></svg></span>':''}${L>=capL()&&!S.broken[i]?'<span class="cap">MAX</span>':''}`:''}</div>`).join('');
+ justMerged=-1;
+}
+function drawStrip(){
+ $('openC').textContent=T.collN(S.seen.length,MAX);
+ if(!$('strip'))return;
+ $('strip').innerHTML=NAMES.map((n,i)=>`<div class="cc${S.seen.includes(i+1)?'':' no'}" title="${S.seen.includes(i+1)?n:'???'}">${car(i+1)}<span>${i+1}</span></div>`).join('');
+}
+function drawGars(){
+ const nx=GAR[S.g+1];$('openG').classList.toggle('has',!!nx&&S.maxL>=nx.r&&S.coins>=nx.c);
+ if(!$('gars'))return;
+ $('gars').innerHTML=GAR.map((g,i)=>{
+  const own=i<=S.g,next=i===S.g+1,ok=next&&S.maxL>=g.r&&S.coins>=g.c;
+  const btn=own?`<button disabled>${i===S.g?T.here:T.passed}</button>`:next?`<button data-g="${i}" ${ok?'':'disabled'}>${S.maxL<g.r?T.needCar(g.r):fmt(g.c)+' '+CUR}</button>`:`<button disabled>${T.prevFirst}</button>`;
+  return `<div class="gar${i===S.g?' cur':''}"><div class="sw">${scene(i)}</div><b>${g.n}</b><span class="bn">${T.income} ×${g.m}</span>${btn}</div>`}).join('');
+}
+function drawHud(){
+ if(boosted()===false&&S.tier){S.tier=0}
+ $('season').textContent=T.season(S.season,S.rep);
+ $('coins').innerHTML=`${fmt(S.coins)} <i>${CUR}</i>`;
+ $('rate').innerHTML=`<b>${fmtD(rate())}</b> ${CUR}${T.perSec}${boosted()?` <span class="bo">×${BOOST[S.tier]}</span>`:''}`;
+ const L=spawnL(),p=price(L);$('bname').textContent=NAMES[L-1];$('bprice').textContent=fmt(p)+' '+CUR;
+ $('buy').disabled=S.coins<p||!S.grid.includes(0);
+ const bl=Math.ceil((S.boostUntil-Date.now())/1000),nt=Math.min(3,(boosted()?S.tier:0)+1);
+ $('boostB').innerHTML=`${T.boost} ×${BOOST[nt]}<span class="dots">${[1,2,3].map(k=>`<i class="${boosted()&&k<=S.tier?'on':''}"></i>`).join('')}</span>`;
+ $('boostT').textContent=boosted()?(S.tier>=3?T.boostMax(mmss(bl)):T.boostNow(BOOST[S.tier],mmss(bl))):T.boost2;
+ const tu=S.tut|0;$('hint').className='hint'+(tu<2?' on':'');if(tu<2)$('hint').textContent=tu?T.hint2:T.hint1;$('buy').classList.toggle('pulse',tu===1);
+ const ro=PF.rewardOK();$('adBoost').style.display=ro?'':'none';$('adCar').style.display=ro?'':'none';
+ const fl=Math.ceil((S.freeAt-Date.now())/1000);$('adCar').disabled=fl>0||!S.grid.includes(0);
+ $('freeT').textContent=fl>0?T.inS(fl):!S.grid.includes(0)?T.noSpace:NAMES[Math.max(1,S.maxL-1)-1];
+ const rl=Math.max(0,Math.ceil((S.rentAt-Date.now())/1000)),a=rentAmt(),warn=S.coins<a&&rl<45;
+ $('rent').className='rent'+(warn?' warn':'');
+ $('rent').innerHTML=`<span>${T.rentIn} <b>${mmss(rl)}</b> ${S.strikes?`<span class="strikes">${'✕'.repeat(S.strikes)}</span>`:''}</span><b>${fmt(a)} ${CUR}</b><div class="bar"><i style="width:${Math.min(100,S.coins/a*100)}%"></i></div>`;
+ document.querySelectorAll('#gars button[data-g]').forEach(b=>{const g=GAR[+b.dataset.g];b.disabled=!(S.maxL>=g.r&&S.coins>=g.c)});
+}
+function all(){drawScene();drawGrid();drawGars();drawStrip();drawHud()}
+/* ---------- действия ---------- */
+function act(a,b){
+ if(a===b)return;const A=S.grid[a],B=S.grid[b];
+ if(!B){S.grid[b]=A;S.grid[a]=0;S.broken[b]=S.broken[a];S.broken[a]=0;sfx('place')}
+ else if(A===B&&A<MAX&&(S.broken[a]||S.broken[b])){sfx('error');toast(T.noMergeBroken);drawGrid();return}
+ else if(A===B&&A<MAX&&A+1>capL()){sfx('error');toast(T.capMsg(GAR[S.g].n,capL()));drawGrid();return}
+ else if(A===B&&A<MAX){S.grid[b]=A+1;S.grid[a]=0;S.broken[a]=0;S.broken[b]=0;justMerged=b;sfx('merge');if(!(S.tut>=1))S.tut=1;save(1);drawGrid();drawGars();drawStrip();unlock(A+1);drawHud();return}
+ else{S.grid[a]=B;S.grid[b]=A;sfx('place');const t=S.broken[a];S.broken[a]=S.broken[b];S.broken[b]=t}
+ save();drawGrid();drawHud();
+}
+$('buy').onclick=()=>{const L=spawnL(),p=price(L);if(S.coins<p)return;const i=place(L);if(i<0)return;S.coins-=p;S.buys[L]=(S.buys[L]||0)+1;justMerged=i;sfx('buy');if(S.tut===1)S.tut=2;save(1);drawGrid();drawHud()};
+$('adBoost').onclick=()=>rewarded(()=>{const t=boosted()?S.tier:0;S.tier=Math.min(3,t+1);S.boostUntil=Date.now()+120000;save();drawHud()});
+$('adCar').onclick=()=>rewarded(()=>{const L=Math.max(1,S.maxL-1),i=place(L);if(i>=0){justMerged=i;S.freeAt=Date.now()+60000;save();drawGrid();drawHud()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;const i=+b.dataset.g,g=GAR[i];
+ if(i!==S.g+1||S.maxL<g.r||S.coins<g.c)return;S.coins-=g.c;S.g=i;save(1);all();
+ sfx('win');modal(`<h3>${T.newGarT}</h3><p><b style="color:#f3f1ea">${g.n}</b><br>${T.newGar(g.m)}</p><div class="row"><button class="btn" id="ok">${T.driveIn}</button></div>`);$('ok').onclick=()=>{close();PF.interstitial()}});
+function rules(){return `<h3>${T.howto}</h3><ul class="rules">${T.rules.map(x=>'<li>'+x+'</li>').join('')}</ul>`}
+$('help').onclick=()=>{modal(rules()+`<div class="row"><button class="btn" id="cx">${T.gotIt}</button></div>`,false,'wide');$('cx').onclick=close};
+$('openG').onclick=()=>{sfx('ui');modal(`<h3>${T.garages}</h3><p>${T.garsInfo}</p><div class="pg" id="gars"></div><div class="row"><button class="btn alt" id="cx">${T.closeB}</button></div>`,false,'wide');drawGars();$('cx').onclick=close};
+$('openC').onclick=()=>{sfx('ui');modal(`<h3>${T.coll}</h3><div class="pc" id="strip"></div><div class="row"><button class="btn alt" id="cx">${T.closeB}</button></div>`,false,'wide');drawStrip();$('cx').onclick=close};
+document.addEventListener('contextmenu',e=>e.preventDefault());
+$('mute').onclick=()=>{muted=!muted;drawMute();syncMusic();save();if(!muted)sfx('ui')};
+window.addEventListener('pointerdown',()=>{if(!unlocked){unlocked=true;syncMusic()}},true);
+/* ---------- перетаскивание и тапы ---------- */
+let drag=null;
+$('grid').addEventListener('pointerdown',e=>{const s=e.target.closest('.slot');if(!s)return;const i=+s.dataset.i;drag={i,x:e.clientX,y:e.clientY,moved:false,g:null,has:!!S.grid[i]}});
+window.addEventListener('pointermove',e=>{if(!drag||!drag.has)return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.moved=true;sel=drag.i;drawGrid();
+  const g=document.createElement('div');g.className='ghost';g.innerHTML=car(S.grid[drag.i]);document.body.appendChild(g);drag.g=g}
+ if(drag.g){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px'}});
+window.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;
+ if(d.g){d.g.remove();const el=document.elementFromPoint(e.clientX,e.clientY),s=el&&el.closest('.slot');sel=-1;if(s)act(d.i,+s.dataset.i);else drawGrid();return}
+ if(!e.target.closest||!e.target.closest('.slot'))return;
+ if(sel<0){if(S.grid[d.i]&&S.broken[d.i]){repair(d.i);return}if(S.grid[d.i]){sel=d.i;drawGrid()}}else{const a=sel;sel=-1;if(a===d.i)drawGrid();else act(a,d.i)}});
+window.addEventListener('pointercancel',()=>{if(drag&&drag.g)drag.g.remove();drag=null;sel=-1;drawGrid()});
+/* ---------- цикл ---------- */
+let lt=performance.now(),acc=0,hiddenAt=0;
+setInterval(()=>{const now=performance.now(),dt=Math.min(1,(now-lt)/1000);lt=now;
+ syncMusic();if(!started)return;
+ if(modalOpen||paused){S.rentAt+=dt*1000;S.nextBreak+=dt*1000;drawHud();return}
+ S.coins+=rate()*dt;S.peak=Math.max(S.peak,baseRate());acc+=dt;
+ if(Date.now()>=S.rentAt){payRent();drawHud();return}
+ if(Date.now()>=S.nextBreak)breakdown();
+ if(acc>=1){acc=0;const m=bmul();document.querySelectorAll('.slot').forEach(s=>{const L=S.grid[+s.dataset.i];if(L&&!S.broken[+s.dataset.i]){const p=document.createElement('span');p.className='pop';p.textContent='+'+fmtD(inc(L)*GAR[S.g].m*S.rep*m);s.appendChild(p);setTimeout(()=>p.remove(),1000)}});save();drawGars()}
+ drawHud()},250);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();save();cloud(true);syncMusic()}else{if(hiddenAt){S.rentAt+=Date.now()-hiddenAt;S.nextBreak+=Date.now()-hiddenAt}lt=performance.now()}});
+/* ---------- запуск ---------- */
+async function boot(){
+ try{await PF.init()}catch(e){}
+ setLang();$('ldt').textContent=T.loading;$('ld').classList.add('on');
+ const prog=p=>{$('ldbar').style.width=p+'%';PF.progress(p)};prog(5);
+ try{const c=norm(await PF.load());if(c&&(!FROMLOCAL||c.last>S.last))S=c}catch(e){}
+ prog(20);if(typeof S.mu==='boolean')muted=S.mu;drawMute();
+ await loadAssets(p=>prog(20+p*.8));prog(100);
+ const awayMs=Math.max(0,Date.now()-S.last);S.rentAt+=awayMs;S.nextBreak+=awayMs;
+ const away=Math.min(awayMs,2*3600e3)/1000,earn=baseRate()*away*0.3;
+ all();lt=performance.now();document.body.classList.remove('boot');$('ld').classList.remove('on');
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));started=true;
+ PF.ready();
+ gp(true);
+ if(away>60&&earn>=1){
+ modal(`<h3>${T.awayT}</h3><p>${T.away}</p><div class="big">${fmt(earn)} ${CUR}</div><div class="row"><button class="btn alt" id="take">${T.take}</button>${PF.rewardOK()?`<button class="btn" id="take2">${T.take2}</button>`:''}</div>`);
+ $('take').onclick=()=>{S.coins+=earn;close();save();drawHud();PF.interstitial()};
+ if($('take2'))$('take2').onclick=()=>{close();rewarded(()=>{S.coins+=earn*2;save();drawHud()})};
+ }
+}
+boot();
+}
+</script>
+</body>
+</html>

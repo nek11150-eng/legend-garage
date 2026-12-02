@@ -1,0 +1,2 @@
+Sound effects: "Interface Sounds" and "Music Jingles" by Kenney (www.kenney.nl), CC0 1.0.
+Music: "Ninja Adventure" theme by Pixel-boy for Superpowers asset packs (github.com/sparklinlabs/superpowers-asset-packs), CC0 1.0.
