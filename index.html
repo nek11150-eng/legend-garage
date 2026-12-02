@@ -471,16 +471,18 @@ $('mute').onclick=()=>{muted=!muted;drawMute();syncMusic();save();if(!muted)sfx(
 window.addEventListener('pointerdown',()=>{if(!unlocked){unlocked=true;syncMusic()}},true);
 /* ---------- перетаскивание и тапы ---------- */
 let drag=null;
-$('grid').addEventListener('pointerdown',e=>{const s=e.target.closest('.slot');if(!s)return;const i=+s.dataset.i;drag={i,x:e.clientX,y:e.clientY,moved:false,g:null,has:!!S.grid[i]}});
-window.addEventListener('pointermove',e=>{if(!drag||!drag.has)return;
+const clearGhosts=()=>document.querySelectorAll('.ghost').forEach(g=>g.remove());
+$('grid').addEventListener('pointerdown',e=>{if(!e.isPrimary)return;clearGhosts();const s=e.target.closest('.slot');if(!s)return;const i=+s.dataset.i;drag={i,x:e.clientX,y:e.clientY,moved:false,g:null,has:!!S.grid[i]}});
+window.addEventListener('pointermove',e=>{if(!drag||!drag.has||!e.isPrimary)return;
  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.moved=true;sel=drag.i;drawGrid();
   const g=document.createElement('div');g.className='ghost';g.innerHTML=car(S.grid[drag.i]);document.body.appendChild(g);drag.g=g}
  if(drag.g){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';const el=document.elementFromPoint(e.clientX,e.clientY);$('sell').classList.toggle('over',!!(el&&el.closest('#sell')))}});
-window.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;
+window.addEventListener('pointerup',e=>{if(!e.isPrimary)return;if(!drag){clearGhosts();return}const d=drag;drag=null;clearGhosts();
  if(d.g){d.g.remove();$('sell').classList.remove('over');const el=document.elementFromPoint(e.clientX,e.clientY),s=el&&el.closest('.slot');if(el&&el.closest('#sell')){sellCar(d.i);return}sel=-1;if(s)act(d.i,+s.dataset.i);else drawGrid();return}
  if(!e.target.closest||!e.target.closest('.slot'))return;
  if(sel<0){if(S.grid[d.i]&&S.broken[d.i]){repair(d.i);return}if(S.grid[d.i]){sel=d.i;drawGrid()}}else{const a=sel;sel=-1;if(a===d.i)drawGrid();else act(a,d.i)}});
-window.addEventListener('pointercancel',()=>{if(drag&&drag.g)drag.g.remove();drag=null;sel=-1;drawGrid()});
+window.addEventListener('pointercancel',()=>{clearGhosts();$('sell').classList.remove('over');drag=null;sel=-1;drawGrid()});
+window.addEventListener('blur',()=>{if(drag){clearGhosts();drag=null;sel=-1;drawGrid()}});
 /* ---------- цикл ---------- */
 let lt=performance.now(),acc=0,hiddenAt=0;
 setInterval(()=>{const now=performance.now(),dt=Math.min(1,(now-lt)/1000);lt=now;
@@ -491,7 +493,7 @@ setInterval(()=>{const now=performance.now(),dt=Math.min(1,(now-lt)/1000);lt=now
  if(Date.now()>=S.nextBreak)breakdown();
  if(acc>=1){acc=0;const m=bmul();document.querySelectorAll('.slot').forEach(s=>{const L=S.grid[+s.dataset.i];if(L&&!S.broken[+s.dataset.i]){const p=document.createElement('span');p.className='pop';p.textContent='+'+fmtD(inc(L)*GAR[S.g].m*S.rep*m);s.appendChild(p);setTimeout(()=>p.remove(),1000)}});save();drawGars()}
  drawHud()},250);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();save();cloud(true);syncMusic()}else{if(hiddenAt){S.rentAt+=Date.now()-hiddenAt;S.nextBreak+=Date.now()-hiddenAt}lt=performance.now()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearGhosts();drag=null;hiddenAt=Date.now();save();cloud(true);syncMusic()}else{if(hiddenAt){S.rentAt+=Date.now()-hiddenAt;S.nextBreak+=Date.now()-hiddenAt}lt=performance.now()}});
 /* ---------- лояльность: ежедневный бонус и приглашения ---------- */
 const DAYS=[60,90,120,180,240,300,420],BOT_APP='https://t.me/LegendGarageGameBot/LGG',GIFT_L=3,GIFT_M=300;
 const dayNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
