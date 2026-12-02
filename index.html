@@ -258,7 +258,7 @@ let S=null;if(LOCAL)try{S=norm(JSON.parse(localStorage.getItem('garazh-v3')))}ca
 let FROMLOCAL=!!S;
 if(!S)S=fresh();
 /* ---------- платформы: Яндекс, Playgama, VK, Telegram; без SDK — демо ---------- */
-const ADSGRAM_BLOCK='63179';/* Telegram: ID рекламного блока AdsGram, например 'int-12345' */
+const ADSGRAM_BLOCK='63179',ADSGRAM_INT='int-63180';/* Telegram: ID рекламного блока AdsGram, например 'int-12345' */
 let paused=false,started=false,lastCloud=0;
 const PF={name:'demo',live:false,lang:()=>null,progress:()=>{},rewardOK:()=>true,audio:true,
  init:async()=>{},load:async()=>null,save:()=>{},ready:()=>{},gameplay:()=>{},
@@ -291,11 +291,12 @@ else if(window.vkBridge){const v=window.vkBridge;Object.assign(PF,{name:'vk',liv
  save:st=>{try{v.send('VKWebAppStorageSet',{key:'s',value:JSON.stringify(st)}).catch(()=>{})}catch(e){}},
  rewarded:(ok,fail)=>{adOpen();v.send('VKWebAppShowNativeAds',{ad_format:'reward'}).then(d=>{adClose();d&&d.result?ok():fail()}).catch(()=>{adClose();fail()})},
  interstitial:()=>{adOpen();v.send('VKWebAppShowNativeAds',{ad_format:'interstitial'}).then(adClose).catch(adClose)}})}
-else if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData){const t=Telegram.WebApp,cs=t.CloudStorage;let ac=null;Object.assign(PF,{name:'telegram',live:!!ADSGRAM_BLOCK,lang:()=>{try{return t.initDataUnsafe.user.language_code}catch(e){return null}},rewardOK:()=>true,
- init:async()=>{try{t.ready();t.expand();t.disableVerticalSwipes&&t.disableVerticalSwipes();t.setHeaderColor&&t.setHeaderColor('#15171a')}catch(e){}try{if(window.Adsgram&&ADSGRAM_BLOCK)ac=Adsgram.init({blockId:ADSGRAM_BLOCK})}catch(e){}},
+else if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData){const t=Telegram.WebApp,cs=t.CloudStorage;let ac=null,ai=null,lastInt=0;Object.assign(PF,{name:'telegram',live:!!ADSGRAM_BLOCK,lang:()=>{try{return t.initDataUnsafe.user.language_code}catch(e){return null}},rewardOK:()=>true,
+ init:async()=>{try{t.ready();t.expand();t.disableVerticalSwipes&&t.disableVerticalSwipes();t.setHeaderColor&&t.setHeaderColor('#15171a')}catch(e){}try{if(window.Adsgram&&ADSGRAM_BLOCK)ac=Adsgram.init({blockId:ADSGRAM_BLOCK})}catch(e){}try{if(window.Adsgram&&ADSGRAM_INT)ai=Adsgram.init({blockId:ADSGRAM_INT})}catch(e){}},
  load:()=>new Promise(r=>{try{cs.getItem('s',(e,v)=>r(e?null:J(v)))}catch(e){r(null)}}),
  save:st=>{try{cs.setItem('s',JSON.stringify(st))}catch(e){}},
- rewarded:ADSGRAM_BLOCK?(ok,fail)=>{if(!ac){fail();return}adOpen();ac.show().then(()=>{adClose();ok()}).catch(()=>{adClose();fail()})}:null})}
+ rewarded:ADSGRAM_BLOCK?(ok,fail)=>{if(!ac){fail();return}adOpen();ac.show().then(()=>{adClose();ok()}).catch(()=>{adClose();fail()})}:null,
+ interstitial:()=>{const n=Date.now();if(!ai||n-lastInt<90000)return;lastInt=n;adOpen();ai.show().then(adClose).catch(adClose)}})}
 function cloud(force){if(!PF.live&&PF.name==='demo')return;const n=Date.now();if(!force&&n-lastCloud<10000)return;lastCloud=n;PF.save(S,force)}
 const save=(now)=>{S.last=Date.now();S.mu=muted;if(LOCAL)try{localStorage.setItem('garazh-v3',JSON.stringify(S))}catch(e){}cloud(!!now)};
 const gp=on=>PF.gameplay(on);
