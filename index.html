@@ -89,7 +89,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 .gar button:disabled{background:#444;color:#999}
 .gar .sw{width:100%;height:46px;border-radius:7px;overflow:hidden}
 .gar .sw svg{width:100%;height:100%}
-.navr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 46px 46px;gap:8px}
+.navr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 46px 46px;gap:8px}.navr.tg{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) 40px 40px 40px;gap:6px}.navr.tg .nb{font-size:clamp(12px,3.3vw,14px)}#invite{display:none}.navr.tg #invite{display:flex}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0 4px}.dd{border:2px solid #4a4e56;border-radius:10px;padding:5px 0;font-size:10px;color:var(--mut);line-height:1.2}.dd b{display:block;font:400 16px/1.2 "Russo One",sans-serif;color:var(--mut)}.dd.got{border-color:#3fa36b}.dd.got b{color:#3fa36b}.dd.now{border-color:var(--line);background:rgba(255,197,26,.12)}.dd.now b{color:var(--line)}.dd.d7 b{color:var(--acc)}
 .nb.ic{display:flex;align-items:center;justify-content:center;padding:0}.nb.ic svg{width:22px;height:22px}
 .adt{display:block;font-size:10px;font-weight:700;text-transform:none;letter-spacing:.3px;color:#1b1d21;background:var(--acc);border-radius:4px;padding:1px 5px;width:max-content;margin-bottom:2px}
 body.boot .app,body.boot #scene{visibility:hidden}
@@ -141,7 +142,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
    <button class="ad" id="adBoost"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" fill="#ff6a2b"/><path d="M10 9l5 3-5 3z" fill="#1b1d21"/></svg><span><span class="adt"></span><b id="boostB"></b><span id="boostT"></span></span></button>
    <button class="ad" id="adCar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" fill="#ff6a2b"/><path d="M10 9l5 3-5 3z" fill="#1b1d21"/></svg><span><span class="adt"></span><b id="tFree"></b><span id="freeT"></span></span></button>
   </div>
-  <div class="navr"><button class="nb" id="openG"><span id="tGar"></span><span class="dot"></span></button><button class="nb" id="openC"></button><button class="nb ic" id="mute"></button><button class="nb ic" id="help">?</button></div>
+  <div class="navr"><button class="nb" id="openG"><span id="tGar"></span><span class="dot"></span></button><button class="nb" id="openC"></button><button class="nb ic" id="invite"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="currentColor"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6z" fill="currentColor"/><path d="M19 8v6M16 11h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="dot"></span></button><button class="nb ic" id="mute"></button><button class="nb ic" id="help">?</button></div>
  </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -170,7 +171,10 @@ ru:{title:'ГАРАЖ<br>ЛЕГЕНД',doc:'Гараж легенд',cur:'₽',u
  newGarT:'Новый гараж!',newGar:m=>`Весь доход теперь ×${m}`,driveIn:'Заехать',
  rules:['<b>Покупай машины</b> и перетаскивай одинаковые друг на друга — получится машина уровнем выше. Можно и тапать: сначала на одну, потом на другую.','<b>Машины приносят деньги</b> каждую секунду. Чем выше уровень, тем больше.','<b>Плати аренду</b> каждые 2 минуты. Три просрочки — гараж отберут.','<b>Чини поломки:</b> сломанная машина не приносит денег. Нажми на неё.','<b>Расширяй гараж:</b> в каждом гараже есть предел уровня машин.','<b>Цель</b> — собрать «Легенду гаража» и начать новый сезон с бонусом.'],
  gotIt:'Понятно',go:'Поехали!',garsInfo:'Новый гараж поднимает предел уровня машин, умножает доход и снижает поломки.',closeB:'Закрыть',
- hint1:'Перетащи машину на такую же, чтобы улучшить',hint2:'Покупай новые машины кнопкой внизу',awayT:'Пока тебя не было',away:'Гараж заработал (аренда на паузе)',take:'Забрать',take2:'Реклама: ×2',rotate:'Поверни телефон вертикально',loading:'Загрузка'},
+ hint1:'Перетащи машину на такую же, чтобы улучшить',hint2:'Покупай новые машины кнопкой внизу',awayT:'Пока тебя не было',away:'Гараж заработал (аренда на паузе)',take:'Забрать',take2:'Реклама: ×2',rotate:'Поверни телефон вертикально',dailyT:'Ежедневный бонус',daily:n=>`День ${n} из 7. Заходи каждый день — на 7-й день машина в подарок. Пропустишь день — серия начнётся заново.`,day:k=>`День ${k}`,dailyCar:n=>`+ «${n}» в гараж`,
+ invB:'Пригласить друга',invT:'Пригласи друга',inv:(c,m)=>`Друг получит в подарок «${c}» и ${m}.<br>А тебе за приглашение — доход ×2 на 3 минуты (раз в день).`,invDone:'Бонус уже получен сегодня — но друзей звать можно сколько угодно',invSend:'Отправить приглашение',invText:'Собери легенду в моём гараже! 🚗 Жми — и получишь машину в подарок',invGot:'Доход ×2 на 3 минуты — спасибо, что зовёшь друзей!',
+ giftT:'Подарок от друга!',gift:(c,m)=>`Тебя пригласили в «Гараж легенд». Держи «${c}» и ${m} на старт.`,
+ loading:'Загрузка'},
 en:{title:'LEGEND<br>GARAGE',doc:'Legend Garage',cur:'$',units:['','K','M','B','T','Qa'],
  buy:'Buy a car',boost:'Income',free:'Free car',garages:'Garages',howto:'How to play',adTag:'Ad',mute:'Sound',
  cars:['Rusty Bucket','Grandpa Sedan','City Hatchback','Family Wagon','Peppy Pickup','Off-Roader','Sports Coupe','Muscle Car','Rally Racer','Grand Tourer','Supercar','Hypercar','Electro Rocket','Le Mans Prototype','Garage Legend'],
@@ -189,7 +193,10 @@ en:{title:'LEGEND<br>GARAGE',doc:'Legend Garage',cur:'$',units:['','K','M','B','
  newGarT:'New garage!',newGar:m=>`All income is now ×${m}`,driveIn:'Move in',
  rules:['<b>Buy cars</b> and drag one onto an identical car to get a car of the next level. You can also tap one car, then the other.','<b>Cars earn money</b> every second. The higher the level, the more they earn.','<b>Pay the rent</b> every 2 minutes. Three missed payments and the garage is taken away.','<b>Repair breakdowns:</b> a broken car earns nothing. Tap it.','<b>Expand your garage:</b> every garage has a car level limit.','<b>Goal:</b> build the Garage Legend and start a new season with a bonus.'],
  gotIt:'Got it',go:'Let’s go!',garsInfo:'A new garage raises the car level limit, multiplies income and reduces breakdowns.',closeB:'Close',
- hint1:'Drag a car onto the same car to upgrade it',hint2:'Buy new cars with the button below',awayT:'While you were away',away:'Your garage earned (rent was paused)',take:'Collect',take2:'Ad: ×2',rotate:'Turn your phone upright',loading:'Loading'}};
+ hint1:'Drag a car onto the same car to upgrade it',hint2:'Buy new cars with the button below',awayT:'While you were away',away:'Your garage earned (rent was paused)',take:'Collect',take2:'Ad: ×2',rotate:'Turn your phone upright',dailyT:'Daily bonus',daily:n=>`Day ${n} of 7. Come back every day — on day 7 you get a free car. Miss a day and the streak starts over.`,day:k=>`Day ${k}`,dailyCar:n=>`+ ${n} for your garage`,
+ invB:'Invite a friend',invT:'Invite a friend',inv:(c,m)=>`Your friend gets a free ${c} and ${m}.<br>You get ×2 income for 3 minutes (once a day).`,invDone:'You already got today’s bonus — but you can invite as many friends as you like',invSend:'Send invite',invText:'Build a legend in my garage! 🚗 Tap to get a free car',invGot:'×2 income for 3 minutes — thanks for inviting friends!',
+ giftT:'A gift from a friend!',gift:(c,m)=>`You were invited to Legend Garage. Here’s a ${c} and ${m} to start.`,
+ loading:'Loading'}};
 let T=TX.ru,CUR='₽';
 const NAMES=TX.ru.cars.slice();
 const COL=['#8a6a4f','#6f8fa8','#3fa36b','#c9c2b0','#d3512b','#3d5a3a','#e8b51d','#1c1c1f','#2f6fdb','#a31e2a','#ff6a2b','#e9e9ee','#19c3c9','#7b3fe0','#ffc51a'];
@@ -251,7 +258,7 @@ function scene(g){
 /* ---------- состояние ---------- */
 const fresh=(keep)=>({coins:20,grid:[1,1,0,0,0,0,0,0,0,0,0,0],buys:{},maxL:1,seen:keep?keep.seen:[1],g:0,
  boostUntil:0,tier:0,freeAt:0,last:Date.now(),rentAt:Date.now()+180e3,rentN:0,strikes:0,peak:0.8,
- rep:keep?keep.rep:1,season:keep?keep.season:1,tut:keep?keep.tut:0,start:Date.now(),best:keep?keep.best:0,broken:Array(12).fill(0),nextBreak:Date.now()+75e3,sponsor:0});
+ rep:keep?keep.rep:1,season:keep?keep.season:1,tut:keep?keep.tut:0,start:Date.now(),best:keep?keep.best:0,broken:Array(12).fill(0),nextBreak:Date.now()+75e3,sponsor:0,dly:keep?keep.dly:null,inv:keep?keep.inv:0,sh:keep?keep.sh:0});
 function norm(x){if(!x||!Array.isArray(x.grid))return null;if(!Array.isArray(x.broken))x.broken=Array(12).fill(0);if(!x.nextBreak)x.nextBreak=Date.now()+75e3;if(typeof x.sponsor!=='number')x.sponsor=0;return x}
 const LOCAL=!(window.bridge&&window.bridge.initialize);
 let S=null;if(LOCAL)try{S=norm(JSON.parse(localStorage.getItem('garazh-v3')))}catch(e){}
@@ -301,9 +308,9 @@ function cloud(force){if(!PF.live&&PF.name==='demo')return;const n=Date.now();if
 const save=(now)=>{S.last=Date.now();S.mu=muted;if(LOCAL)try{localStorage.setItem('garazh-v3',JSON.stringify(S))}catch(e){}cloud(!!now)};
 const gp=on=>PF.gameplay(on);
 /* ---------- реклама ---------- */
-function rewarded(onReward,len){
- if(PF.rewarded){PF.rewarded(onReward,()=>toast(T.adNA));return}
- if(PF.name!=='demo'){toast(T.adNone);return}
+function rewarded(onReward,len,onFail){
+ if(PF.rewarded){PF.rewarded(onReward,()=>{toast(T.adNA);onFail&&onFail()});return}
+ if(PF.name!=='demo'){toast(T.adNone);onFail&&onFail();return}
  let t=len||3;modal(`<h3>${T.adTag}</h3><p>${T.adDemo}</p><div class="big" id="adt">${t}</div>`);
  const iv=setInterval(()=>{t--;const e=$('adt');if(e)e.textContent=t;if(t<=0){clearInterval(iv);close();onReward()}},1000);
 }
@@ -331,11 +338,11 @@ function win(){
  if(!S.seen.includes(MAX))S.seen.push(MAX);
  const t=Math.round((Date.now()-S.start)/1000);if(!S.best||t<S.best)S.best=t;save();
  sfx('win');modal(`<h3>${T.winT}</h3>${car(MAX)}<p>${T.win(S.season,mmss(t),S.best===t)}</p><div class="row"><button class="btn" id="ns">${T.newSeason}</button></div>`);
- $('ns').onclick=()=>{const k={seen:S.seen,rep:S.rep+0.5,season:S.season+1,best:S.best,tut:2};S=fresh(k);save(1);close();all();PF.interstitial()};
+ $('ns').onclick=()=>{const k={seen:S.seen,rep:S.rep+0.5,season:S.season+1,best:S.best,tut:2,dly:S.dly,inv:S.inv,sh:S.sh};S=fresh(k);save(1);close();all();PF.interstitial()};
 }
 function lose(){
  sfx('lose');modal(`<h3>${T.loseT}</h3><p>${T.lose}</p><div class="row"><button class="btn" id="rs">${T.restart}</button></div>`,true);
- $('rs').onclick=()=>{const k={seen:S.seen,rep:S.rep,season:S.season,best:S.best,tut:2};S=fresh(k);save(1);close();all();PF.interstitial()};
+ $('rs').onclick=()=>{const k={seen:S.seen,rep:S.rep,season:S.season,best:S.best,tut:2,dly:S.dly,inv:S.inv,sh:S.sh};S=fresh(k);save(1);close();all();PF.interstitial()};
 }
 function rentPaid(){sfx('coin');S.rentN++;S.rentAt=Date.now()+PER*1000;save(1);drawHud()}
 function payRent(){
@@ -468,6 +475,32 @@ setInterval(()=>{const now=performance.now(),dt=Math.min(1,(now-lt)/1000);lt=now
  if(acc>=1){acc=0;const m=bmul();document.querySelectorAll('.slot').forEach(s=>{const L=S.grid[+s.dataset.i];if(L&&!S.broken[+s.dataset.i]){const p=document.createElement('span');p.className='pop';p.textContent='+'+fmtD(inc(L)*GAR[S.g].m*S.rep*m);s.appendChild(p);setTimeout(()=>p.remove(),1000)}});save();drawGars()}
  drawHud()},250);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();save();cloud(true);syncMusic()}else{if(hiddenAt){S.rentAt+=Date.now()-hiddenAt;S.nextBreak+=Date.now()-hiddenAt}lt=performance.now()}});
+/* ---------- лояльность: ежедневный бонус и приглашения ---------- */
+const DAYS=[60,90,120,180,240,300,420],BOT_APP='https://t.me/LegendGarageGameBot/LGG',GIFT_L=3,GIFT_M=300;
+const dayNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const dailyAmt=n=>Math.max(50*n,Math.ceil(S.peak*DAYS[n-1]));
+function daily(done){const d=dayNo(),D=S.dly||{d:0,n:0};if(D.d===d||(S.tut|0)<2){done();return}
+ const n=D.d===d-1?(D.n%7)+1:1,amt=dailyAmt(n),cl=n===7?Math.max(1,S.maxL-1):0;
+ const cells=[1,2,3,4,5,6,7].map(k=>`<div class="dd${k<n?' got':k===n?' now':''}${k===7?' d7':''}">${T.day(k)}<b>${k<n?'✓':k===7?'★':'+'}</b></div>`).join('');
+ modal(`<h3>${T.dailyT}</h3><p>${T.daily(n)}</p><div class="days">${cells}</div><div class="big">+${fmt(amt)} ${CUR}</div>${cl?`<p>${T.dailyCar(NAMES[cl-1])}</p>`:''}<div class="row"><button class="btn alt" id="dg">${T.take}</button>${PF.rewardOK()?`<button class="btn" id="dg2">${T.take2}</button>`:''}</div>`);
+ const give=m=>{S.dly={d,n};S.coins+=amt*m;if(cl){const i=place(cl);if(i>=0){justMerged=i;unlock(cl)}else S.coins+=amt}sfx('coin');save(1);drawGrid();drawHud();done()};
+ $('dg').onclick=()=>{close();give(1)};
+ if($('dg2'))$('dg2').onclick=()=>{close();rewarded(()=>give(2),0,()=>give(1))}}
+const myRef=()=>{try{return 'r'+Telegram.WebApp.initDataUnsafe.user.id}catch(e){return ''}};
+function welcome(done){if(PF.name!=='telegram'||S.inv){done();return}
+ let sp='';try{sp=Telegram.WebApp.initDataUnsafe.start_param||''}catch(e){}
+ if(!/^r\d+$/.test(sp)||sp===myRef()){done();return}
+ S.inv=1;S.coins+=GIFT_M;const i=place(GIFT_L);if(i>=0){justMerged=i;unlock(GIFT_L)}save(1);drawGrid();drawHud();sfx('win');
+ modal(`<h3>${T.giftT}</h3>${car(GIFT_L)}<p>${T.gift(NAMES[GIFT_L-1],GIFT_M+' '+CUR)}</p><div class="row"><button class="btn" id="ok">${T.go}</button></div>`);
+ $('ok').onclick=()=>{close();done()}}
+function drawInv(){$('invite').classList.toggle('has',S.sh!==dayNo());$('invite').setAttribute('aria-label',T.invB)}
+function sendInvite(){const link=BOT_APP+'?startapp='+myRef(),url='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(T.invText);
+ try{Telegram.WebApp.openTelegramLink(url)}catch(e){try{window.open(url,'_blank')}catch(e2){}}
+ if(S.sh!==dayNo()){S.sh=dayNo();S.tier=3;S.boostUntil=Math.max(S.boostUntil,Date.now())+180000;save(1);setTimeout(()=>toast(T.invGot),600)}
+ drawInv();drawHud()}
+$('invite').onclick=()=>{sfx('ui');const got=S.sh===dayNo();
+ modal(`<h3>${T.invT}</h3>${car(GIFT_L)}<p>${T.inv(NAMES[GIFT_L-1],GIFT_M+' '+CUR)}</p>${got?`<p>${T.invDone}</p>`:''}<div class="row"><button class="btn" id="isend">${T.invSend}</button><button class="btn alt" id="cx">${T.closeB}</button></div>`);
+ $('isend').onclick=()=>{close();sendInvite()};$('cx').onclick=close};
 /* ---------- запуск ---------- */
 async function boot(){
  try{await PF.init()}catch(e){}
@@ -478,15 +511,17 @@ async function boot(){
  await loadAssets(p=>prog(20+p*.8));prog(100);
  const awayMs=Math.max(0,Date.now()-S.last);S.rentAt+=awayMs;S.nextBreak+=awayMs;
  const away=Math.min(awayMs,2*3600e3)/1000,earn=baseRate()*away*0.3;
+ if(PF.name==='telegram')document.querySelector('.navr').classList.add('tg');drawInv();
  all();lt=performance.now();document.body.classList.remove('boot');$('ld').classList.remove('on');
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));started=true;
  PF.ready();
  gp(true);
- if(away>60&&earn>=1){
+ const fin=()=>daily(()=>{}),awayStep=()=>{if(!(away>60&&earn>=1)){fin();return}
  modal(`<h3>${T.awayT}</h3><p>${T.away}</p><div class="big">${fmt(earn)} ${CUR}</div><div class="row"><button class="btn alt" id="take">${T.take}</button>${PF.rewardOK()?`<button class="btn" id="take2">${T.take2}</button>`:''}</div>`);
- $('take').onclick=()=>{S.coins+=earn;close();save();drawHud();PF.interstitial()};
- if($('take2'))$('take2').onclick=()=>{close();rewarded(()=>{S.coins+=earn*2;save();drawHud()})};
- }
+ $('take').onclick=()=>{S.coins+=earn;close();save();drawHud();fin()};
+ if($('take2'))$('take2').onclick=()=>{close();rewarded(()=>{S.coins+=earn*2;save();drawHud();fin()},0,fin)};
+ };
+ welcome(awayStep);
 }
 boot();
 }
