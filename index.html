@@ -29,7 +29,7 @@ body{margin:0;background:#15171a;color:var(--ink);font:16px/1.4 "Golos Text",sys
 #scene::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,13,16,.82) 0,rgba(12,13,16,.45) 16%,rgba(12,13,16,0) 30%,rgba(12,13,16,0) 70%,rgba(12,13,16,.55) 100%)}
 .app{position:relative;z-index:1;height:100%;height:100dvh;max-width:min(520px,calc(100dvh*.62));margin:0 auto;padding:clamp(8px,1.6dvh,14px) 12px;display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(6px,1.3dvh,12px)}
 .left,.side{display:flex;flex-direction:column;gap:clamp(6px,1.3dvh,12px)}
-.left{flex:1 1 0;min-height:0}.lot{flex:1 1 0;min-height:0;display:flex}.grid{flex:1;grid-template-rows:repeat(4,minmax(0,1fr))}
+.left{flex:1 1 0;min-height:0;position:relative}.sell{display:none;position:absolute;left:0;right:0;top:0;z-index:5;min-height:44px;border-radius:12px;background:#ff4d4d;color:#fff;font-weight:700;font-size:14px;padding:0 12px;box-shadow:0 4px 14px rgba(0,0,0,.45);align-items:center;justify-content:center;gap:8px}.sell.on{display:flex}.sell.over{background:#ff2a2a;transform:scale(1.03)}.sell svg{width:18px;height:18px;flex:none}.lot{flex:1 1 0;min-height:0;display:flex}.grid{flex:1;grid-template-rows:repeat(4,minmax(0,1fr))}
 .slot>div{height:100%;align-items:center}.slot svg{width:auto!important;height:70%;max-width:92%}
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
 h1{font:400 22px/1 "Russo One",sans-serif;margin:0;color:var(--line);text-shadow:0 2px 0 #000}
@@ -133,7 +133,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  </div>
  <div class="left">
   <div class="rent" id="rent"></div>
-  <div class="hint" id="hint"></div>
+  <button class="sell" id="sell"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/></svg><span id="sellT"></span></button><div class="hint" id="hint"></div>
   <div class="lot"><div class="grid" id="grid"></div></div>
  </div>
  <div class="side">
@@ -174,6 +174,7 @@ ru:{title:'ГАРАЖ<br>ЛЕГЕНД',doc:'Гараж легенд',cur:'₽',u
  hint1:'Перетащи машину на такую же, чтобы улучшить',hint2:'Покупай новые машины кнопкой внизу',awayT:'Пока тебя не было',away:'Гараж заработал (аренда на паузе)',take:'Забрать',take2:'Реклама: ×2',rotate:'Поверни телефон вертикально',dailyT:'Ежедневный бонус',daily:n=>`День ${n} из 7. Заходи каждый день — на 7-й день машина в подарок. Пропустишь день — серия начнётся заново.`,day:k=>`День ${k}`,dailyCar:n=>`+ «${n}» в гараж`,
  invB:'Пригласить друга',invT:'Пригласи друга',inv:(c,m)=>`Друг получит в подарок «${c}» и ${m}.<br>А тебе за приглашение — доход ×2 на 3 минуты (раз в день).`,invDone:'Бонус уже получен сегодня — но друзей звать можно сколько угодно',invSend:'Отправить приглашение',invText:'Собери легенду в моём гараже! 🚗 Жми — и получишь машину в подарок',invGot:'Доход ×2 на 3 минуты — спасибо, что зовёшь друзей!',
  giftT:'Подарок от друга!',gift:(c,m)=>`Тебя пригласили в «Гараж легенд». Держи «${c}» и ${m} на старт.`,
+ sell:(n,v)=>`Продать «${n}» за ${v}`,sellFor:v=>`Продать за ${v}`,sold:(n,v)=>`«${n}» продан за ${v}`,sellLast:'Последнюю машину продать нельзя',sellRule:'<b>Лишняя машина?</b> Тапни на неё и нажми «Продать» сверху — или перетащи на эту кнопку. Сломанную можно продать из окна ремонта.',
  loading:'Загрузка'},
 en:{title:'LEGEND<br>GARAGE',doc:'Legend Garage',cur:'$',units:['','K','M','B','T','Qa'],
  buy:'Buy a car',boost:'Income',free:'Free car',garages:'Garages',howto:'How to play',adTag:'Ad',mute:'Sound',
@@ -196,6 +197,7 @@ en:{title:'LEGEND<br>GARAGE',doc:'Legend Garage',cur:'$',units:['','K','M','B','
  hint1:'Drag a car onto the same car to upgrade it',hint2:'Buy new cars with the button below',awayT:'While you were away',away:'Your garage earned (rent was paused)',take:'Collect',take2:'Ad: ×2',rotate:'Turn your phone upright',dailyT:'Daily bonus',daily:n=>`Day ${n} of 7. Come back every day — on day 7 you get a free car. Miss a day and the streak starts over.`,day:k=>`Day ${k}`,dailyCar:n=>`+ ${n} for your garage`,
  invB:'Invite a friend',invT:'Invite a friend',inv:(c,m)=>`Your friend gets a free ${c} and ${m}.<br>You get ×2 income for 3 minutes (once a day).`,invDone:'You already got today’s bonus — but you can invite as many friends as you like',invSend:'Send invite',invText:'Build a legend in my garage! 🚗 Tap to get a free car',invGot:'×2 income for 3 minutes — thanks for inviting friends!',
  giftT:'A gift from a friend!',gift:(c,m)=>`You were invited to Legend Garage. Here’s a ${c} and ${m} to start.`,
+ sell:(n,v)=>`Sell ${n} for ${v}`,sellFor:v=>`Sell for ${v}`,sold:(n,v)=>`${n} sold for ${v}`,sellLast:'You can’t sell your last car',sellRule:'<b>Don’t need a car?</b> Tap it and press “Sell” at the top — or drag it onto that button. A broken car can be sold from the repair window.',
  loading:'Loading'}};
 let T=TX.ru,CUR='₽';
 const NAMES=TX.ru.cars.slice();
@@ -214,18 +216,27 @@ const fmt=n=>{n=Math.floor(n);if(n<1000)return String(n);const u=T.units;let i=0
 const fmtD=n=>n<100?(Math.round(n*10)/10).toString().replace('.',LANG==='ru'?',':'.'):fmt(n);
 const mmss=s=>`${Math.floor(s/60)}:${String(Math.max(0,s)%60).padStart(2,'0')}`;
 /* ---------- машины ---------- */
-function car(L){
- const c=COL[L-1],tier=L<=4?0:L<=6?1:2;let s='';
- if(tier===0)s=`<rect x="8" y="26" width="104" height="20" rx="7" fill="${c}"/><path d="M28 27 L40 10 H80 L94 27Z" fill="${c}"/><path d="M36 25 L45 13 H58 V25Z M62 25 V13 H77 L87 25Z" fill="#bfe3f5"/>`;
- else if(tier===1)s=`<rect x="6" y="22" width="108" height="24" rx="6" fill="${c}"/><path d="M22 23 L30 6 H70 L78 23Z" fill="${c}"/><path d="M30 21 L35 10 H48 V21Z M52 21 V10 H67 L72 21Z" fill="#bfe3f5"/>${L===5?'<rect x="82" y="18" width="30" height="5" rx="2" fill="#00000040"/>':'<rect x="28" y="2" width="44" height="4" rx="2" fill="#222"/>'}`;
- else s=`<path d="M4 44 Q4 31 26 29 L44 17 Q60 11 82 16 L102 28 Q116 31 116 44Z" fill="${c}"/><path d="M48 27 L56 19 Q64 17 72 18 L70 27Z M74 27 L76 19 Q84 20 92 27Z" fill="#bfe3f5"/>`;
- if(L>=8)s+=`<rect x="6" y="35" width="108" height="4" fill="${L===8?'#ffc51a':'#ffffffcc'}"/>`;
- if(L>=9)s+=`<path d="M100 24 L114 20 L116 26 L104 28Z" fill="#111"/>`;
- if(L===1)s+=`<circle cx="24" cy="38" r="3" fill="#5a3b22"/><circle cx="70" cy="40" r="2.5" fill="#5a3b22"/><circle cx="96" cy="34" r="2" fill="#5a3b22"/>`;
- if(L>=13)s+=`<rect x="4" y="44" width="112" height="3" rx="1.5" fill="${L===13?'#19c3c9':L===14?'#b78cff':'#fff3b0'}" opacity=".9"/>`;
- const w=x=>`<circle cx="${x}" cy="47" r="10" fill="#141518"/><circle cx="${x}" cy="47" r="4.5" fill="${L>=10?'#ffc51a':'#9aa0a8'}"/>`;
- return `<svg viewBox="0 0 120 60" aria-hidden="true"><ellipse cx="60" cy="56" rx="54" ry="3.5" fill="#00000055"/>${s}<rect x="108" y="30" width="6" height="5" rx="2" fill="#ffe9a8"/><rect x="5" y="30" width="5" height="5" rx="2" fill="#ff3b3b"/>${w(30)}${w(90)}${L===15?'<path d="M60 0 l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#fff3b0"/>':''}</svg>`;
-}
+const CARS=[
+/*1*/{b:'M6 44V32q0-3 4-3l18-1 10-13h40l12 13 20 1q4 1 4 5v10Z',w:'M40 27l6-9h12v9Z M62 27v-9h14l8 9Z',wh:[26,94],h:[110,31],t:[6,31],x:'<path d="M60 18v26" stroke="#0003"/><circle cx="24" cy="36" r="3" fill="#5a3b22"/><circle cx="72" cy="39" r="2.5" fill="#5a3b22"/><circle cx="99" cy="34" r="2" fill="#5a3b22"/><path d="M84 33l6 3-5 2" stroke="#0004" fill="none"/>'},
+/*2*/{b:'M4 44V33q0-3 4-3l18-1 10-13q2-2 6-2h34q4 0 6 2l10 13 20 1q4 1 4 5v9Z',w:'M40 27l7-9h11v9Z M62 27v-9h12l8 9Z',wh:[26,94],h:[111,32],t:[5,32],x:'<rect x="1" y="38" width="10" height="3" rx="1.5" fill="#d9dde3"/><rect x="109" y="38" width="10" height="3" rx="1.5" fill="#d9dde3"/><path d="M60 16v28" stroke="#0003"/><rect x="66" y="31" width="6" height="1.6" fill="#d9dde3"/>'},
+/*3*/{b:'M10 44V22q0-8 8-9h52l16 13 22 2q4 1 4 6v10Z',w:'M16 25l2-8h18v8Z M40 25v-8h26l12 8Z',wh:[28,92],h:[108,30],t:[10,24],x:'<path d="M38 17v27" stroke="#0003"/><rect x="58" y="30" width="6" height="1.6" fill="#0004"/>'},
+/*4*/{b:'M4 44V20q0-6 6-6h66l14 13 22 2q4 1 4 6v9Z',w:'M10 25v-7h22v7Z M36 25v-7h20v7Z M60 25v-7h14l10 7Z',wh:[26,94],h:[111,31],t:[4,24],x:'<rect x="12" y="11" width="56" height="2" rx="1" fill="#2a2c30"/><path d="M34 18v26M58 18v26" stroke="#0003"/>'},
+/*5*/{b:'M4 44V26h42l4-14h30l10 13 22 2q4 1 4 6v11Z',w:'M54 24l2-9h12v9Z M71 24v-9h7l8 9Z',wh:[24,96],r:10,h:[111,30],t:[4,28],x:'<path d="M6 26h40" stroke="#0005" stroke-width="2"/><path d="M46 26v18" stroke="#0003"/><rect x="104" y="38" width="14" height="4" rx="2" fill="#2a2c30"/>'},
+/*6*/{b:'M8 44V14q0-5 5-5h69l6 13 24 2q4 1 4 6v14Z',w:'M14 21v-8h20v8Z M38 21v-8h22v8Z M64 21v-8h16l4 8Z',wh:[28,94],r:11,h:[111,27],t:[8,18],x:'<rect x="1" y="16" width="7" height="16" rx="3" fill="#141518"/><rect x="14" y="6" width="62" height="2.5" rx="1" fill="#2a2c30"/><path d="M36 13v31M62 13v31" stroke="#0003"/><rect x="8" y="38" width="108" height="3" fill="#0003"/>'},
+/*7*/{b:'M6 44q-2-10 6-13 12-4 22-13 16-8 32-4 16 4 32 16l12 2q6 2 6 8v4Z',w:'M40 27q8-10 22-10v10Z M66 27V18q10 2 20 9Z',wh:[26,94],h:[109,33],t:[7,33],x:'<path d="M64 17v27" stroke="#0003"/><ellipse cx="14" cy="30" rx="4" ry="1.5" fill="#0005"/>'},
+/*8*/{b:'M4 44V31l16-2 18-13h28l10 11 38 2q2 1 2 5v10Z',w:'M42 26l6-7h10v7Z M61 26v-7h5l6 7Z',wh:[24,94],r:10,h:[112,32],t:[4,32],x:'<rect x="80" y="25" width="14" height="3" rx="1" fill="#111"/><path d="M4 35h112" stroke="#ffc51a" stroke-width="3"/><path d="M4 39h112" stroke="#ffc51a" stroke-width="1.2"/>'},
+/*9*/{b:'M8 44V30q0-3 4-3l16-1 12-13h36l12 13 20 2q4 1 4 6v10Z',w:'M42 25l7-9h11v9Z M63 25v-9h12l8 9Z',wh:[28,92],h:[108,31],t:[8,30],x:'<path d="M10 27l-2-9h2l4 9Z M20 27l-2-9h2l4 9Z" fill="#111"/><rect x="2" y="15" width="24" height="4" rx="1.5" fill="#111"/><circle cx="58" cy="35" r="6" fill="#fff"/><text x="58" y="38.2" font-size="8" text-anchor="middle" font-family="Arial" font-weight="700" fill="#111">7</text><path d="M8 37h104" stroke="#fff" stroke-width="2"/>'},
+/*10*/{b:'M4 44q0-9 10-12l18-3q10-11 20-12 12-1 20 4l10 8 26 3q8 2 8 9v3Z',w:'M35 28q8-8 16-9v9Z M55 28V19q9 0 15 6l2 3Z',wh:[24,96],h:[110,33],t:[5,33],x:'<path d="M82 32h26" stroke="#0004" stroke-width="1.5"/><path d="M53 19v25" stroke="#0003"/><rect x="92" y="36" width="10" height="2" rx="1" fill="#0005"/>'},
+/*11*/{b:'M4 44V34l12-4 28-12q12-4 22-2l38 15 12 3v10Z',w:'M48 28l10-9h8v9Z M70 28V19l20 9Z',wh:[26,94],h:[108,33],t:[4,35],x:'<path d="M66 32l14-2-4 8H64Z" fill="#111"/><path d="M4 34h8" stroke="#ff3b3b" stroke-width="3"/>'},
+/*12*/{b:'M2 44q0-10 12-12l26-10q16-9 30-5l30 13q14 3 18 10v4Z',w:'M46 28q8-8 20-9l2 9Z M70 28l-1-9q12 2 22 9Z',wh:[26,94],h:[110,36],t:[3,36],x:'<path d="M2 30l10-6h8l-6 7Z" fill="#111"/><path d="M60 33q10-4 22-2l-6 7H58Z" fill="#111"/>'},
+/*13*/{b:'M4 44q0-10 12-14 24-14 46-15 24 0 42 15 12 3 12 10v4Z',w:'M30 28q14-9 32-10 18 0 30 10Z',wh:[26,94],h:[106,34],t:[5,34],x:'<rect x="96" y="33" width="20" height="2" rx="1" fill="#19c3c9"/><rect x="4" y="33" width="10" height="2" rx="1" fill="#ff3b3b"/><path d="M62 18v26" stroke="#0003"/>'},
+/*14*/{b:'M2 44V32l20-2h14q10-14 24-14 10 0 16 10l42 10v8Z',w:'M46 28q6-9 14-9 6 0 10 7Z',wh:[24,94],h:[110,38],t:[3,34],x:'<path d="M8 30l16-14h16l-6 14Z" fill="#7b3fe0" opacity=".8"/><rect x="0" y="14" width="22" height="4" rx="1.5" fill="#111"/><path d="M6 18v12M16 18v12" stroke="#111" stroke-width="2"/><circle cx="84" cy="36" r="5" fill="#fff"/><text x="84" y="38.8" font-size="7" text-anchor="middle" font-family="Arial" font-weight="700" fill="#111">1</text>'},
+/*15*/{b:'M2 44q0-10 12-12l26-10q16-9 30-5l30 13q14 3 18 10v4Z',w:'M46 28q8-8 20-9l2 9Z M70 28l-1-9q12 2 22 9Z',wh:[26,94],h:[110,36],t:[3,36],x:'<path d="M2 30l10-6h8l-6 7Z" fill="#111"/><path d="M14 36q40-6 98 0" stroke="#fff6c8" stroke-width="1.5" fill="none"/><path d="M60 0l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#fff3b0"/>'}];
+function car(L){const d=CARS[L-1],c=COL[L-1],r=d.r||9,cy=56-r;
+ const w=x=>`<circle cx="${x}" cy="${cy}" r="${r}" fill="#141518"/><circle cx="${x}" cy="${cy}" r="${r*.5}" fill="${L>=10?'#ffc51a':L===1?'#6b6f75':'#b9bec6'}"/><circle cx="${x}" cy="${cy}" r="${r*.18}" fill="#141518"/>`;
+ const arch=x=>`<circle cx="${x}" cy="${cy}" r="${r+2}" fill="#0006"/>`;
+ return `<svg viewBox="0 0 120 60" aria-hidden="true"><defs><linearGradient id="csh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient></defs><ellipse cx="60" cy="56" rx="56" ry="3.5" fill="#00000055"/><path d="${d.b}" fill="${c}"/><path d="${d.b}" fill="url(#csh)"/>${d.wh.map(arch).join('')}<path d="${d.w}" fill="#bfe3f5"/><path d="${d.w}" fill="#fff" opacity=".18" transform="translate(0 -1)"/>${d.x}<rect x="${d.h[0]}" y="${d.h[1]}" width="6" height="4" rx="1.5" fill="#ffe9a8"/><rect x="${d.t[0]}" y="${d.t[1]}" width="4" height="4" rx="1.5" fill="#ff3b3b"/>${d.wh.map(w).join('')}</svg>`}
+
 /* ---------- сцены гаражей (фон) ---------- */
 function scene(g){
  const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
@@ -367,7 +378,8 @@ function breakdown(){
 }
 function repair(i){
  const L=S.grid[i],c=repairCost(L);
- modal(`<h3>${T.brokeT}</h3>${car(L)}<p><b style="color:#f3f1ea">${NAMES[L-1]}</b> ${T.brokeP}</p><div class="row"><button class="btn" id="rp" ${S.coins<c?'disabled':''}>${T.fixFor(fmt(c)+' '+CUR)}</button>${PF.rewardOK()?`<button class="btn alt" id="ra">${T.fixAd}</button>`:''}</div><p style="margin:10px 0 0"><button class="btn alt" id="rx" style="min-height:40px">${T.later}</button></p>`,true);
+ modal(`<h3>${T.brokeT}</h3>${car(L)}<p><b style="color:#f3f1ea">${NAMES[L-1]}</b> ${T.brokeP}</p><div class="row"><button class="btn" id="rp" ${S.coins<c?'disabled':''}>${T.fixFor(fmt(c)+' '+CUR)}</button>${PF.rewardOK()?`<button class="btn alt" id="ra">${T.fixAd}</button>`:''}</div><p style="margin:10px 0 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn alt" id="rs2" style="min-height:40px">${T.sellFor(fmt(sellVal(L))+' '+CUR)}</button><button class="btn alt" id="rx" style="min-height:40px">${T.later}</button></p>`,true);
+ $('rs2').onclick=()=>{close();sellCar(i)};
  $('rp').onclick=()=>{if(S.coins<c)return;S.coins-=c;S.broken[i]=0;sfx('repair');save();close();drawGrid();drawHud()};
  if($('ra'))$('ra').onclick=()=>{close();rewarded(()=>{S.broken[i]=0;sfx('repair');save();drawGrid();drawHud()})};
  $('rx').onclick=close;
@@ -394,8 +406,12 @@ let sel=-1,justMerged=-1,curScene=-1;
 function drawScene(){if(curScene!==S.g){curScene=S.g;$('scene').innerHTML=scene(S.g)}}
 function drawGrid(){
  $('grid').innerHTML=S.grid.map((L,i)=>`<div class="slot${i===sel?' sel':''}${S.broken[i]?' brk':''}${sel>=0&&i!==sel&&L&&L===S.grid[sel]&&L<MAX&&L<capL()&&!S.broken[i]&&!S.broken[sel]?' tgt':''}" data-i="${i}">${L?`<span class="lv">${L}</span><div class="${i===justMerged?'merge':''}" style="width:100%;display:flex;justify-content:center">${car(L)}</div>${S.broken[i]?'<span class="wr"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="11" fill="#ff4d4d"/><path d="M14.5 6.5a3.5 3.5 0 0 0-4.2 4.6l-4 4 1.6 1.6 4-4a3.5 3.5 0 0 0 4.6-4.2l-2 2-1.8-.2-.2-1.8z" fill="#fff"/></svg></span>':''}${L>=capL()&&!S.broken[i]?'<span class="cap">MAX</span>':''}`:''}</div>`).join('');
- justMerged=-1;
+ justMerged=-1;drawSell();
 }
+const sellVal=L=>Math.ceil(15*4**(L-1)*0.25);
+function drawSell(){const L=sel>=0?S.grid[sel]:0;$('sell').classList.toggle('on',!!L);if(L)$('sellT').textContent=T.sell(NAMES[L-1],fmt(sellVal(L))+' '+CUR)}
+function sellCar(i){const L=S.grid[i];if(!L)return;sel=-1;if(S.grid.filter(x=>x).length<2){sfx('error');toast(T.sellLast);drawGrid();return}
+ const v=sellVal(L);S.grid[i]=0;S.broken[i]=0;S.coins+=v;sfx('coin');toast(T.sold(NAMES[L-1],fmt(v)+' '+CUR));save(1);drawGrid();drawHud()}
 function drawStrip(){
  $('openC').textContent=T.collN(S.seen.length,MAX);
  if(!$('strip'))return;
@@ -445,7 +461,8 @@ $('adCar').onclick=()=>rewarded(()=>{const L=Math.max(1,S.maxL-1),i=place(L);if(
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;const i=+b.dataset.g,g=GAR[i];
  if(i!==S.g+1||S.maxL<g.r||S.coins<g.c)return;S.coins-=g.c;S.g=i;save(1);all();
  sfx('win');modal(`<h3>${T.newGarT}</h3><p><b style="color:#f3f1ea">${g.n}</b><br>${T.newGar(g.m)}</p><div class="row"><button class="btn" id="ok">${T.driveIn}</button></div>`);$('ok').onclick=()=>{close();PF.interstitial()}});
-function rules(){return `<h3>${T.howto}</h3><ul class="rules">${T.rules.map(x=>'<li>'+x+'</li>').join('')}</ul>`}
+function rules(){return `<h3>${T.howto}</h3><ul class="rules">${T.rules.concat(T.sellRule).map(x=>'<li>'+x+'</li>').join('')}</ul>`}
+$('sell').onclick=()=>{if(sel>=0)sellCar(sel)};
 $('help').onclick=()=>{modal(rules()+`<div class="row"><button class="btn" id="cx">${T.gotIt}</button></div>`,false,'wide');$('cx').onclick=close};
 $('openG').onclick=()=>{sfx('ui');modal(`<h3>${T.garages}</h3><p>${T.garsInfo}</p><div class="pg" id="gars"></div><div class="row"><button class="btn alt" id="cx">${T.closeB}</button></div>`,false,'wide');drawGars();$('cx').onclick=close};
 $('openC').onclick=()=>{sfx('ui');modal(`<h3>${T.coll}</h3><div class="pc" id="strip"></div><div class="row"><button class="btn alt" id="cx">${T.closeB}</button></div>`,false,'wide');drawStrip();$('cx').onclick=close};
@@ -458,9 +475,9 @@ $('grid').addEventListener('pointerdown',e=>{const s=e.target.closest('.slot');i
 window.addEventListener('pointermove',e=>{if(!drag||!drag.has)return;
  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.moved=true;sel=drag.i;drawGrid();
   const g=document.createElement('div');g.className='ghost';g.innerHTML=car(S.grid[drag.i]);document.body.appendChild(g);drag.g=g}
- if(drag.g){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px'}});
+ if(drag.g){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';const el=document.elementFromPoint(e.clientX,e.clientY);$('sell').classList.toggle('over',!!(el&&el.closest('#sell')))}});
 window.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;
- if(d.g){d.g.remove();const el=document.elementFromPoint(e.clientX,e.clientY),s=el&&el.closest('.slot');sel=-1;if(s)act(d.i,+s.dataset.i);else drawGrid();return}
+ if(d.g){d.g.remove();$('sell').classList.remove('over');const el=document.elementFromPoint(e.clientX,e.clientY),s=el&&el.closest('.slot');if(el&&el.closest('#sell')){sellCar(d.i);return}sel=-1;if(s)act(d.i,+s.dataset.i);else drawGrid();return}
  if(!e.target.closest||!e.target.closest('.slot'))return;
  if(sel<0){if(S.grid[d.i]&&S.broken[d.i]){repair(d.i);return}if(S.grid[d.i]){sel=d.i;drawGrid()}}else{const a=sel;sel=-1;if(a===d.i)drawGrid();else act(a,d.i)}});
 window.addEventListener('pointercancel',()=>{if(drag&&drag.g)drag.g.remove();drag=null;sel=-1;drawGrid()});
