@@ -1,0 +1,26 @@
+{
+    "advertisement": {
+        "interstitial": {
+            "placements": [
+                { "id": "new_car" },
+                { "id": "menu" },
+                { "id": "rent" },
+                { "id": "daily" },
+                { "id": "new_garage" },
+                { "id": "new_season" }
+            ]
+        },
+        "rewarded": {
+            "placements": [
+                { "id": "boost" },
+                { "id": "free_car" },
+                { "id": "repair" },
+                { "id": "rent_sponsor" },
+                { "id": "daily_x2" },
+                { "id": "away_x2" },
+                { "id": "goal_x2" },
+                { "id": "extra_car" }
+            ]
+        }
+    }
+}

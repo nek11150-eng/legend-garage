@@ -1,2 +1,12 @@
-Sound effects: "Interface Sounds" and "Music Jingles" by Kenney (www.kenney.nl), CC0 1.0.
-Music: "Ninja Adventure" theme by Pixel-boy for Superpowers asset packs (github.com/sparklinlabs/superpowers-asset-packs), CC0 1.0.
+Legend Garage: audio credits (all CC0 1.0, public domain)
+
+Sound effects (buy, place, merge, unlock, error, coin, ui, repair, breakdown, win, lose):
+  "Interface Sounds" and "Music Jingles" by Kenney (www.kenney.nl), CC0 1.0. See LICENSE-kenney-interface.txt.
+Music (music.mp3):
+  "Ninja Adventure" theme by Pixel-boy for Superpowers asset packs
+  (github.com/sparklinlabs/superpowers-asset-packs), CC0 1.0. See LICENSE-music-cc0.txt.
+
+Files were trimmed and converted to MP3 by the studio (music: 48 kbps mono since 1.3.0).
+No sound is synthesized in code.
+
+Fonts (fonts/): Golos Text and Russo One, SIL Open Font License 1.1.
