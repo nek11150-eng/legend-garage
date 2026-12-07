@@ -105,6 +105,7 @@ body.boot .app,body.boot #scene{visibility:hidden}
 .pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 14px;text-align:left}.pg .gar{width:auto}
 .pc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 14px}.pc .cc{width:auto;height:58px}
 .rules{text-align:left;margin:6px 0 14px;padding-left:18px;color:var(--mut);font-size:14px}.rules li{margin:5px 0}.rules b{color:var(--ink)}
+#thand{position:fixed;left:0;top:0;z-index:4;font-size:44px;pointer-events:none;display:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));animation:th 1.8s ease-in-out infinite}#thand.on{display:block}@keyframes th{0%{opacity:0;transform:translate(var(--x0),var(--y0))}15%{opacity:1;transform:translate(var(--x0),var(--y0)) scale(.9)}70%{opacity:1;transform:translate(var(--x1),var(--y1)) scale(.9)}85%,100%{opacity:0;transform:translate(var(--x1),var(--y1))}}
 .hint{display:none;background:var(--line);color:#1b1d21;font-weight:700;font-size:13px;line-height:1.25;border-radius:10px;padding:8px 12px;text-align:center;animation:hp 1.2s ease-in-out infinite alternate}.hint.on{display:block}@keyframes hp{to{transform:scale(1.03)}}
 .buy.pulse{animation:hp .8s ease-in-out infinite alternate}
 .note{font-size:12px;color:var(--mut);text-align:center;text-shadow:0 1px 0 #000}
@@ -133,7 +134,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  </div>
  <div class="left">
   <div class="rent" id="rent"></div>
-  <button class="sell" id="sell"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/></svg><span id="sellT"></span></button><div class="hint" id="hint"></div>
+  <button class="sell" id="sell"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/></svg><span id="sellT"></span></button><div class="hint" id="hint"></div><div id="thand" aria-hidden="true">👆</div>
   <div class="lot"><div class="grid" id="grid"></div></div>
  </div>
  <div class="side">
@@ -390,7 +391,7 @@ const SFX=['buy','place','merge','unlock','error','coin','ui','repair','breakdow
 function sfx(n){if(muted||!PF.audio||paused||document.hidden||!unlocked)return;const a=SND[n];if(!a)return;try{const c=a.cloneNode();c.volume=.55;c.play().catch(()=>{})}catch(e){}}
 function syncMusic(){if(!musicEl)return;const on=!muted&&PF.audio&&!paused&&!document.hidden&&unlocked&&started;try{if(on&&musicEl.paused)musicEl.play().catch(()=>{});if(!on&&!musicEl.paused)musicEl.pause()}catch(e){}}
 function loadOne(src){return new Promise(r=>{const a=new Audio();let done=false;const f=()=>{if(!done){done=true;r(a)}};a.preload='auto';a.addEventListener('canplaythrough',f,{once:true});a.addEventListener('error',f,{once:true});setTimeout(f,2500);a.src=src;try{a.load()}catch(e){f()}})}
-async function loadAssets(prog){const tasks=[...SFX.map(n=>loadOne('sounds/'+n+'.mp3').then(a=>{SND[n]=a})),loadOne('sounds/music.mp3').then(a=>{musicEl=a;a.loop=true;a.volume=.35})];
+async function loadAssets(prog){const tasks=[...SFX.map(n=>loadOne('sounds/'+n+'.mp3').then(a=>{SND[n]=a})),];/* музыка (~1 МБ) грузится после старта, чтобы не задерживать загрузку */
  if(document.fonts&&document.fonts.load)tasks.push(Promise.all(['400 20px "Russo One"','400 16px "Golos Text"','700 16px "Golos Text"'].map(f=>document.fonts.load(f).catch(()=>{}))));
  let k=0;await Promise.all(tasks.map(t=>t.then(()=>prog(++k/tasks.length*100))))}
 const MUTE_ON='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',MUTE_OFF='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -436,7 +437,7 @@ function drawHud(){
  $('boostB').innerHTML=`${T.boost} ×${BOOST[nt]}<span class="dots">${[1,2,3].map(k=>`<i class="${boosted()&&k<=S.tier?'on':''}"></i>`).join('')}</span>`;
  $('boostT').textContent=boosted()?(S.tier>=3?T.boostMax(mmss(bl)):T.boostNow(BOOST[S.tier],mmss(bl))):T.boost2;
  const tu=S.tut|0;$('hint').className='hint'+(tu<2?' on':'');if(tu<2)$('hint').textContent=tu?T.hint2:T.hint1;$('buy').classList.toggle('pulse',tu===1);
- const ro=PF.rewardOK();$('adBoost').style.display=ro?'':'none';$('adCar').style.display=ro?'':'none';
+ const ro=PF.rewardOK()&&(S.tut|0)>=2;$('adBoost').style.display=ro?'':'none';$('adCar').style.display=ro?'':'none';tutHand();
  const fl=Math.ceil((S.freeAt-Date.now())/1000);$('adCar').disabled=fl>0||!S.grid.includes(0);
  $('freeT').textContent=fl>0?T.inS(fl):!S.grid.includes(0)?T.noSpace:NAMES[Math.max(1,S.maxL-1)-1];
  const rl=Math.max(0,Math.ceil((S.rentAt-Date.now())/1000)),a=rentAmt(),warn=S.coins<a&&rl<45;
@@ -451,16 +452,25 @@ function act(a,b){
  if(!B){S.grid[b]=A;S.grid[a]=0;S.broken[b]=S.broken[a];S.broken[a]=0;sfx('place')}
  else if(A===B&&A<MAX&&(S.broken[a]||S.broken[b])){sfx('error');toast(T.noMergeBroken);drawGrid();return}
  else if(A===B&&A<MAX&&A+1>capL()){sfx('error');toast(T.capMsg(GAR[S.g].n,capL()));drawGrid();return}
- else if(A===B&&A<MAX){S.grid[b]=A+1;S.grid[a]=0;S.broken[a]=0;S.broken[b]=0;justMerged=b;sfx('merge');if(!(S.tut>=1))S.tut=1;save(1);drawGrid();drawGars();drawStrip();unlock(A+1);drawHud();return}
+ else if(A===B&&A<MAX){S.grid[b]=A+1;S.grid[a]=0;S.broken[a]=0;S.broken[b]=0;justMerged=b;sfx('merge');if(!(S.tut>=1)){S.tut=1;tutEv(1)}save(1);drawGrid();drawGars();drawStrip();unlock(A+1);drawHud();return}
  else{S.grid[a]=B;S.grid[b]=A;sfx('place');const t=S.broken[a];S.broken[a]=S.broken[b];S.broken[b]=t}
  save();drawGrid();drawHud();
 }
-$('buy').onclick=()=>{const L=spawnL(),p=price(L);if(S.coins<p)return;const i=place(L);if(i<0)return;S.coins-=p;S.buys[L]=(S.buys[L]||0)+1;justMerged=i;sfx('buy');if(S.tut===1)S.tut=2;save(1);drawGrid();drawHud()};
+$('buy').onclick=()=>{const L=spawnL(),p=price(L);if(S.coins<p)return;const i=place(L);if(i<0)return;S.coins-=p;S.buys[L]=(S.buys[L]||0)+1;justMerged=i;sfx('buy');if(S.tut===1){S.tut=2;tutEv(2)}save(1);drawGrid();drawHud()};
 $('adBoost').onclick=()=>rewarded(()=>{const t=boosted()?S.tier:0;S.tier=Math.min(3,t+1);S.boostUntil=Date.now()+120000;save();drawHud()});
 $('adCar').onclick=()=>rewarded(()=>{const L=Math.max(1,S.maxL-1),i=place(L);if(i>=0){justMerged=i;S.freeAt=Date.now()+60000;save();drawGrid();drawHud()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;const i=+b.dataset.g,g=GAR[i];
  if(i!==S.g+1||S.maxL<g.r||S.coins<g.c)return;S.coins-=g.c;S.g=i;save(1);all();
  sfx('win');modal(`<h3>${T.newGarT}</h3><p><b style="color:#f3f1ea">${g.n}</b><br>${T.newGar(g.m)}</p><div class="row"><button class="btn" id="ok">${T.driveIn}</button></div>`);$('ok').onclick=()=>{close();PF.interstitial()}});
+/* обучение без чтения: рука показывает, какую машину на какую перетащить */
+function tutHand(){const h=$('thand');if(!h)return;let a=-1,b=-1;
+ if((S.tut|0)===0&&!modalOpen){for(let i=0;i<S.grid.length&&b<0;i++)for(let j=i+1;j<S.grid.length;j++)if(S.grid[i]&&S.grid[i]===S.grid[j]&&!S.broken[i]&&!S.broken[j]){a=i;b=j;break}}
+ if(a<0){h.classList.remove('on');return}
+ const ea=document.querySelector('.slot[data-i="'+a+'"]'),eb=document.querySelector('.slot[data-i="'+b+'"]');if(!ea||!eb){h.classList.remove('on');return}
+ const ra=ea.getBoundingClientRect(),rb=eb.getBoundingClientRect();
+ h.style.setProperty('--x0',(ra.left+ra.width/2)+'px');h.style.setProperty('--y0',(ra.top+ra.height/2)+'px');
+ h.style.setProperty('--x1',(rb.left+rb.width/2)+'px');h.style.setProperty('--y1',(rb.top+rb.height/2)+'px');h.classList.add('on')}
+const tutEv=st=>{try{if(PF.name==='playgama'&&window.bridge&&bridge.analytics)bridge.analytics.send('tutorial_step',{step:st})}catch(e){}};
 function rules(){return `<h3>${T.howto}</h3><ul class="rules">${T.rules.concat(T.sellRule).map(x=>'<li>'+x+'</li>').join('')}</ul>`}
 $('sell').onclick=()=>{if(sel>=0)sellCar(sel)};
 $('help').onclick=()=>{modal(rules()+`<div class="row"><button class="btn" id="cx">${T.gotIt}</button></div>`,false,'wide');$('cx').onclick=close};
@@ -535,6 +545,7 @@ async function boot(){
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));started=true;
  PF.ready();
  gp(true);
+ loadOne('sounds/music.mp3').then(a=>{musicEl=a;a.loop=true;a.volume=.35;syncMusic()});
  const fin=()=>daily(()=>{}),awayStep=()=>{if(!(away>60&&earn>=1)){fin();return}
  modal(`<h3>${T.awayT}</h3><p>${T.away}</p><div class="big">${fmt(earn)} ${CUR}</div><div class="row"><button class="btn alt" id="take">${T.take}</button>${PF.rewardOK()?`<button class="btn" id="take2">${T.take2}</button>`:''}</div>`);
  $('take').onclick=()=>{S.coins+=earn;close();save();drawHud();fin()};
